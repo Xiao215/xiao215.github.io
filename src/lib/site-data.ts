@@ -89,14 +89,26 @@ export const projects = [
     summary:
       "Ask it in your own words to play something, dig up a song or put a playlist together \u2014 always from music you own, never a catalogue you rent. It runs on the web, iPhone, Android and Mac, and the phone and Mac apps keep playing with no signal.",
     links: [
-      { label: "Open the app", href: "https://xiao215.github.io/selfmp3/" },
-      { label: "Code", href: "https://github.com/Xiao215/selfmp3" },
+      {
+        label: "Open the app",
+        icon: "open",
+        href: "https://xiao215.github.io/selfmp3/",
+      },
+      {
+        label: "Code",
+        icon: "github",
+        href: "https://github.com/Xiao215/selfmp3",
+      },
       {
         label: "Docs",
+        icon: "docs",
         href: "https://github.com/Xiao215/selfmp3/blob/main/docs/README.md",
       },
       {
+        // The platform logos carry this one, so the label is only the
+        // accessible name.
         label: "Get it on your phone",
+        icon: "phone",
         href: "https://xiao215.github.io/selfmp3/install/",
       },
     ],

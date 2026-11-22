@@ -1,5 +1,25 @@
 import Image from "next/image";
+import { ExternalLink, FileText } from "lucide-react";
+import { FaAndroid, FaApple, FaGithub } from "react-icons/fa6";
 import { projects } from "@/lib/site-data";
+
+const iconClassName = "size-4 shrink-0";
+
+function LinkIcon({ icon }: { icon: string }) {
+  if (icon === "github") {
+    return <FaGithub className={iconClassName} aria-hidden="true" />;
+  }
+
+  if (icon === "docs") {
+    return (
+      <FileText className={iconClassName} aria-hidden="true" strokeWidth={2} />
+    );
+  }
+
+  return (
+    <ExternalLink className={iconClassName} aria-hidden="true" strokeWidth={2} />
+  );
+}
 
 export function ProjectsSection() {
   return (
@@ -55,18 +75,37 @@ export function ProjectsSection() {
                 {project.summary}
               </p>
 
-              <div className="mt-3 flex flex-wrap gap-2 text-sm">
-                {project.links.map((link) => (
-                  <a
-                    key={link.href}
-                    href={link.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="rounded border border-accent/40 px-3 py-1.5 text-foreground transition hover:border-accent-strong hover:text-accent-strong"
-                  >
-                    {link.label}
-                  </a>
-                ))}
+              <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+                {project.links.map((link) =>
+                  link.icon === "phone" ? (
+                    <a
+                      key={link.href}
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={link.label}
+                      title={link.label}
+                      className="inline-flex items-center gap-2 rounded border border-accent/40 px-3 py-1.5 text-foreground transition hover:border-accent-strong hover:text-accent-strong"
+                    >
+                      <FaApple className="size-4 shrink-0" aria-hidden="true" />
+                      <FaAndroid
+                        className="size-4 shrink-0"
+                        aria-hidden="true"
+                      />
+                    </a>
+                  ) : (
+                    <a
+                      key={link.href}
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 rounded border border-accent/40 px-3 py-1.5 text-foreground transition hover:border-accent-strong hover:text-accent-strong"
+                    >
+                      <LinkIcon icon={link.icon} />
+                      <span>{link.label}</span>
+                    </a>
+                  ),
+                )}
               </div>
             </div>
           </article>

@@ -1161,6 +1161,40 @@ a {
   color: var(--accent-warm);
 }
 
+/* The two scrolling panels in the travel card. Left to the platform default,
+   the scrollbar paints a wide opaque track straight across the dark card. */
+.travel-legs,
+.travel-index {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(169, 169, 239, 0.4) transparent;
+}
+
+.travel-legs::-webkit-scrollbar,
+.travel-index::-webkit-scrollbar {
+  width: 6px;
+}
+
+.travel-legs::-webkit-scrollbar-track,
+.travel-index::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.travel-legs::-webkit-scrollbar-thumb,
+.travel-index::-webkit-scrollbar-thumb {
+  background: rgba(169, 169, 239, 0.35);
+  border-radius: 999px;
+}
+
+.travel-legs:hover::-webkit-scrollbar-thumb,
+.travel-index:hover::-webkit-scrollbar-thumb {
+  background: rgba(169, 169, 239, 0.55);
+}
+
+.travel-legs::-webkit-scrollbar-thumb:hover,
+.travel-index::-webkit-scrollbar-thumb:hover {
+  background: rgba(241, 165, 216, 0.65);
+}
+
 .travel-legs {
   display: flex;
   flex-direction: column;
@@ -1227,7 +1261,7 @@ a {
 .travel-index {
   max-height: 168px;
   overflow-y: auto;
-  padding-right: 4px;
+  padding-right: 7px;
   margin-top: 12px;
 }
 

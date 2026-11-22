@@ -1,4 +1,8 @@
+import { FaGithub, FaRegFilePdf } from "react-icons/fa6";
+import { SiArxiv } from "react-icons/si";
 import { research } from "@/lib/site-data";
+
+const iconClassName = "size-4 shrink-0";
 
 export function ResearchSection() {
   return (
@@ -52,26 +56,29 @@ export function ResearchSection() {
                 href={paper.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-md border border-accent/40 px-4 py-2 text-foreground transition hover:border-accent-strong hover:text-accent-strong"
+                className="inline-flex items-center gap-2 rounded-md border border-accent/40 px-4 py-2 text-foreground transition hover:border-accent-strong hover:text-accent-strong"
               >
-                arXiv
+                <SiArxiv className={iconClassName} aria-hidden="true" />
+                <span>arXiv</span>
               </a>
               <a
                 href={paper.pdfHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-md border border-accent/40 px-4 py-2 text-foreground transition hover:border-accent-strong hover:text-accent-strong"
+                className="inline-flex items-center gap-2 rounded-md border border-accent/40 px-4 py-2 text-foreground transition hover:border-accent-strong hover:text-accent-strong"
               >
-                PDF
+                <FaRegFilePdf className={iconClassName} aria-hidden="true" />
+                <span>PDF</span>
               </a>
               {paper.codeHref ? (
                 <a
                   href={paper.codeHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded-md border border-accent/40 px-4 py-2 text-foreground transition hover:border-accent-strong hover:text-accent-strong"
+                  className="inline-flex items-center gap-2 rounded-md border border-accent/40 px-4 py-2 text-foreground transition hover:border-accent-strong hover:text-accent-strong"
                 >
-                  Code
+                  <FaGithub className={iconClassName} aria-hidden="true" />
+                  <span>Code</span>
                 </a>
               ) : null}
             </div>
