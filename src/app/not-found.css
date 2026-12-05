@@ -73,8 +73,9 @@
   transition: bottom 0.45s cubic-bezier(0.3, 1.4, 0.5, 1);
 }
 
-.nf-peek .confused-paimon {
+.nf-peek .fig-peek {
   width: 100%;
+  aspect-ratio: 3 / 4;
 }
 
 /* Point at the page (or tap it on a phone) and she comes up for a look. */

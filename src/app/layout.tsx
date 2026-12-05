@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Libre_Baskerville } from "next/font/google";
 import { HoyoBackdrop } from "@/components/hoyo-backdrop";
-import { SiteSlimeCompanion } from "@/components/slime-companion";
+import { CornerSlime } from "@/components/figures";
 import "./globals.css";
 
 // The book's serif, used site-wide for titles and section headings only.
@@ -67,7 +67,7 @@ export default function RootLayout({
       <body className="min-h-full">
         <HoyoBackdrop />
         <div className="relative z-10">{children}</div>
-        <SiteSlimeCompanion />
+        <CornerSlime />
       </body>
     </html>
   );

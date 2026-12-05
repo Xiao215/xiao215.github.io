@@ -67,569 +67,6 @@ a {
   text-underline-offset: 4px;
 }
 
-.floating-paimon {
-  position: absolute;
-  right: -2.1rem;
-  bottom: -4.5rem;
-  width: clamp(7.5rem, 16vw, 11.5rem);
-  pointer-events: none;
-  filter: drop-shadow(0 18px 28px rgba(24, 24, 72, 0.35));
-  z-index: 3;
-}
-
-.floating-paimon__stage {
-  position: relative;
-  aspect-ratio: 321 / 520;
-  animation: paimon-float 5.8s ease-in-out infinite;
-}
-
-.floating-paimon__body,
-.floating-paimon__wing {
-  position: absolute;
-  user-select: none;
-  backface-visibility: hidden;
-  transform-style: preserve-3d;
-}
-
-.floating-paimon__body {
-  left: 0;
-  right: 0;
-  bottom: 0;
-  width: 100%;
-  height: auto;
-  z-index: 2;
-}
-
-.floating-paimon__wing {
-  width: 46%;
-  height: auto;
-  top: 51%;
-  right: -5%;
-  z-index: 1;
-  transform-origin: 0% 0%;
-  animation: paimon-wing-flutter 3.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
-  will-change: transform;
-}
-
-.paimon-hi {
-  position: absolute;
-  right: 1.25rem;
-  bottom: 0.25rem;
-  width: clamp(5.25rem, 11vw, 7.5rem);
-  pointer-events: none;
-  filter: drop-shadow(0 18px 28px rgba(24, 24, 72, 0.35));
-  opacity: 0.92;
-  z-index: 1;
-}
-
-.paimon-hi--inline {
-  position: relative;
-  right: auto;
-  bottom: auto;
-  display: block;
-  width: 6rem;
-  flex-shrink: 0;
-  opacity: 0.85;
-  z-index: 10;
-}
-
-.paimon-hi__stage {
-  position: relative;
-  aspect-ratio: 262 / 394;
-  animation: paimon-float 5.6s ease-in-out infinite;
-}
-
-.paimon-hi__image {
-  display: block;
-  width: 100%;
-  height: auto;
-  user-select: none;
-}
-
-@media (min-width: 640px) {
-  .paimon-hi--inline {
-    width: 7rem;
-  }
-}
-
-@media (min-width: 768px) {
-  .paimon-hi--inline {
-    display: none;
-  }
-}
-
-.confused-paimon {
-  display: block;
-  width: clamp(7.5rem, 13vw, 10rem);
-  pointer-events: none;
-  filter: drop-shadow(0 18px 28px rgba(24, 24, 72, 0.35));
-}
-
-.confused-paimon__stage {
-  position: relative;
-  aspect-ratio: 264 / 367;
-  animation: confused-paimon-float 5.4s ease-in-out infinite;
-}
-
-.confused-paimon__body,
-.confused-paimon__star {
-  position: absolute;
-  user-select: none;
-  backface-visibility: hidden;
-  transform-style: preserve-3d;
-}
-
-.confused-paimon__body {
-  inset: 0;
-  width: 100%;
-  height: auto;
-  z-index: 2;
-}
-
-.confused-paimon__star {
-  --star-line-duration: 3.1s;
-  display: block;
-  aspect-ratio: 76 / 54;
-  z-index: 3;
-  opacity: 0.92;
-  filter:
-    drop-shadow(0 0 7px rgba(135, 236, 255, 0.7))
-    drop-shadow(0 0 15px rgba(66, 174, 235, 0.34));
-  mix-blend-mode: screen;
-  will-change: opacity, transform;
-}
-
-.confused-paimon__star-svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-}
-
-.confused-paimon__star-aura,
-.confused-paimon__star-core,
-.confused-paimon__star-shine,
-.confused-paimon__node-aura,
-.confused-paimon__node-core,
-.confused-paimon__node-shine {
-  vector-effect: non-scaling-stroke;
-}
-
-.confused-paimon__star-aura,
-.confused-paimon__star-core,
-.confused-paimon__star-shine {
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.confused-paimon__star-aura {
-  stroke: rgba(82, 219, 245, 0.34);
-  stroke-width: 5;
-  animation: confused-star-aura 2.8s ease-in-out infinite;
-}
-
-.confused-paimon__star-core {
-  stroke: #bdfbff;
-  stroke-width: 1.8;
-}
-
-.confused-paimon__star-shine {
-  stroke: rgba(255, 255, 255, 0.96);
-  stroke-width: 0.95;
-  stroke-dasharray: 16 84;
-  stroke-dashoffset: -8;
-  animation: confused-star-shine 2.4s ease-in-out infinite;
-}
-
-.confused-paimon__node-aura {
-  fill: rgba(82, 219, 245, 0.34);
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: confused-node-aura 2.8s ease-in-out infinite;
-}
-
-.confused-paimon__node-core {
-  fill: #bdfbff;
-  stroke: rgba(255, 255, 255, 0.85);
-  stroke-width: 0.65;
-}
-
-.confused-paimon__node-shine {
-  fill: rgba(255, 255, 255, 0.96);
-}
-
-.confused-paimon__star--1 {
-  right: -10%;
-  bottom: 37%;
-  width: 30%;
-  animation:
-    confused-star-drift-1 4.7s ease-in-out infinite,
-    confused-star-pulse-1 2.9s ease-in-out infinite;
-}
-
-.confused-paimon__star--2 {
-  --star-line-duration: 3.7s;
-  right: 8%;
-  top: 35%;
-  width: 25%;
-  animation:
-    confused-star-drift-2 5.8s ease-in-out -1.1s infinite,
-    confused-star-pulse-2 3.4s ease-in-out -0.6s infinite;
-}
-
-.confused-paimon__star--2 .confused-paimon__star-shine {
-  animation-duration: 2.8s;
-}
-
-.confused-paimon__star--3 {
-  --star-line-duration: 2.9s;
-  left: 45%;
-  top: 2%;
-  width: 30%;
-  animation:
-    confused-star-drift-3 5.2s ease-in-out -2.2s infinite,
-    confused-star-pulse-3 3.1s ease-in-out -1.4s infinite;
-}
-
-.confused-paimon__star--3 .confused-paimon__star-shine {
-  animation-duration: 2.2s;
-}
-
-.confused-paimon__star--4 {
-  left: 35%;
-  top: 82%;
-  width: 30%;
-  animation:
-    confused-star-drift-4 5.5s ease-in-out -0.7s infinite,
-    confused-star-pulse-4 3.6s ease-in-out -1.2s infinite;
-}
-
-.confused-paimon__star--4 .confused-paimon__star-shine {
-  animation-duration: 2.7s;
-}
-
-.slime-companion {
-  --slime-left-wing-angle: -10deg;
-  --slime-right-wing-angle: 10deg;
-  --slime-left-wing-x: 0rem;
-  --slime-right-wing-x: 0rem;
-  --slime-wing-y: 0rem;
-  display: block;
-  width: clamp(6.5rem, 11vw, 9rem);
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-  filter: drop-shadow(0 18px 28px rgba(24, 24, 72, 0.32));
-  appearance: none;
-}
-
-.slime-companion:focus-visible {
-  outline: 2px solid var(--accent-strong);
-  outline-offset: 0.25rem;
-  border-radius: 999px;
-}
-
-.site-slime-companion {
-  position: fixed;
-  left: 0.25rem;
-  bottom: 0.25rem;
-  z-index: 40;
-  width: clamp(7.5rem, 9vw, 9.5rem);
-}
-
-.slime-companion__stage {
-  position: relative;
-  aspect-ratio: 210 / 142;
-  animation: slime-bob 6.4s ease-in-out infinite;
-}
-
-.slime-companion__body,
-.slime-companion__eyes,
-.slime-companion__pop,
-.slime-companion__wing {
-  position: absolute;
-  height: auto;
-  user-select: none;
-  backface-visibility: hidden;
-  transform-style: preserve-3d;
-}
-
-.slime-companion__pop {
-  left: 27%;
-  top: -5%;
-  width: 31%;
-  z-index: 5;
-  pointer-events: none;
-  transform: translate3d(-50%, 0, 0);
-  animation: slime-surprise-pop 780ms cubic-bezier(0.2, 0.95, 0.25, 1) both;
-}
-
-.slime-companion__body {
-  left: 16%;
-  bottom: 8%;
-  width: 72%;
-  z-index: 2;
-}
-
-.slime-companion__eyes {
-  left: 36%;
-  top: 38%;
-  width: 35%;
-  z-index: 4;
-  animation: slime-eye-soften 7.2s ease-in-out infinite;
-  transition:
-    left 120ms ease,
-    top 120ms ease,
-    width 120ms ease;
-}
-
-.slime-companion__eyes--normal {
-  left: 36%;
-  top: 38%;
-  width: 35%;
-}
-
-.slime-companion__eyes--surprised {
-  left: 35%;
-  top: 41%;
-  width: 32%;
-}
-
-.slime-companion__wing {
-  z-index: 3;
-  will-change: transform;
-}
-
-.slime-companion__wing--left {
-  top: 32%;
-  left: 1%;
-  width: 30%;
-  transform-origin: 82% 58%;
-  transform: rotate(var(--slime-left-wing-angle))
-    translate3d(var(--slime-left-wing-x), var(--slime-wing-y), 0);
-}
-
-.slime-companion__wing--right {
-  top: 30%;
-  right: -3%;
-  width: 23%;
-  transform-origin: 18% 58%;
-  transform: rotate(var(--slime-right-wing-angle))
-    translate3d(var(--slime-right-wing-x), var(--slime-wing-y), 0);
-}
-
-@keyframes paimon-float {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) rotate(-1deg);
-  }
-
-  50% {
-    transform: translate3d(0, -0.6rem, 0) rotate(1deg);
-  }
-}
-
-@keyframes paimon-wing-flutter {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) rotate(-14deg);
-  }
-
-  50% {
-    transform: translate3d(0, 0, 0) rotate(-5deg);
-  }
-}
-
-@keyframes confused-paimon-float {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) rotate(-0.8deg);
-  }
-
-  50% {
-    transform: translate3d(0, -0.45rem, 0) rotate(0.8deg);
-  }
-}
-
-@keyframes confused-star-aura {
-  0%,
-  100% {
-    stroke-width: 4.5;
-    stroke-opacity: 0.28;
-  }
-
-  50% {
-    stroke-width: 6.5;
-    stroke-opacity: 0.52;
-  }
-}
-
-@keyframes confused-node-aura {
-  0%,
-  100% {
-    opacity: 0.46;
-    transform: scale(0.88);
-  }
-
-  50% {
-    opacity: 0.78;
-    transform: scale(1.08);
-  }
-}
-
-@keyframes confused-star-shine {
-  0% {
-    stroke-dasharray: 8 92;
-    stroke-dashoffset: 5;
-    stroke-opacity: 0.35;
-  }
-
-  48% {
-    stroke-dasharray: 25 75;
-    stroke-dashoffset: -34;
-    stroke-opacity: 1;
-  }
-
-  100% {
-    stroke-dasharray: 10 90;
-    stroke-dashoffset: -72;
-    stroke-opacity: 0.4;
-  }
-}
-
-@keyframes confused-star-pulse-1 {
-  0%,
-  100% {
-    opacity: 0.64;
-  }
-
-  45% {
-    opacity: 1;
-  }
-
-  72% {
-    opacity: 0.8;
-  }
-}
-
-@keyframes confused-star-pulse-2 {
-  0%,
-  100% {
-    opacity: 0.55;
-  }
-
-  38% {
-    opacity: 0.92;
-  }
-
-  74% {
-    opacity: 1;
-  }
-}
-
-@keyframes confused-star-pulse-3 {
-  0%,
-  100% {
-    opacity: 0.5;
-  }
-
-  42% {
-    opacity: 1;
-  }
-
-  78% {
-    opacity: 0.72;
-  }
-}
-
-@keyframes confused-star-pulse-4 {
-  0%,
-  100% {
-    opacity: 0.48;
-  }
-
-  44% {
-    opacity: 0.9;
-  }
-
-  76% {
-    opacity: 0.7;
-  }
-}
-
-@keyframes confused-star-drift-1 {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) rotate(-34deg) scale(1);
-  }
-
-  33% {
-    transform: translate3d(0.22rem, -0.2rem, 0) rotate(-10deg) scale(1.05);
-  }
-
-  66% {
-    transform: translate3d(-0.18rem, 0.16rem, 0) rotate(-58deg) scale(0.97);
-  }
-}
-
-@keyframes confused-star-drift-2 {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) rotate(54deg) scale(0.98);
-  }
-
-  40% {
-    transform: translate3d(-0.2rem, -0.18rem, 0) rotate(82deg) scale(1.06);
-  }
-
-  72% {
-    transform: translate3d(0.16rem, 0.2rem, 0) rotate(32deg) scale(0.95);
-  }
-}
-
-@keyframes confused-star-drift-3 {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) rotate(14deg) scale(0.96);
-  }
-
-  35% {
-    transform: translate3d(0.14rem, 0.18rem, 0) rotate(44deg) scale(1.06);
-  }
-
-  70% {
-    transform: translate3d(-0.16rem, -0.12rem, 0) rotate(-16deg) scale(1);
-  }
-}
-
-@keyframes confused-star-drift-4 {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) rotate(101deg) scale(0.94);
-  }
-
-  34% {
-    transform: translate3d(0.16rem, -0.14rem, 0) rotate(132deg) scale(1.04);
-  }
-
-  68% {
-    transform: translate3d(-0.14rem, 0.18rem, 0) rotate(78deg) scale(0.98);
-  }
-}
-
-@keyframes slime-bob {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) rotate(-0.5deg);
-  }
-
-  50% {
-    transform: translate3d(0, -0.35rem, 0) rotate(0.5deg);
-  }
-}
-
 @keyframes slime-surprise-pop {
   0% {
     opacity: 0;
@@ -652,14 +89,205 @@ a {
   }
 }
 
-@keyframes slime-eye-soften {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0);
+/* ---- Figures: the Spine rigs around the site (src/components/figures.tsx). */
+
+.figure {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  appearance: none;
+}
+
+.figure--tap {
+  cursor: pointer;
+}
+
+.figure--tap:focus-visible,
+.site-slime-companion:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 0.25rem;
+  border-radius: 12px;
+}
+
+/* Research: Paimon in the paper's corner, puzzling over it. The frame
+   also holds her pop-in, so it is a little taller than she is. */
+.fig-reader {
+  width: 5.5rem;
+  aspect-ratio: 304 / 442;
+}
+
+@media (min-width: 640px) {
+  .fig-reader {
+    width: 8.5rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .fig-reader {
+    width: 10rem;
+  }
+}
+
+/* Little Things: the cat by the book. */
+.fig-cat {
+  width: 6.5rem;
+  aspect-ratio: 528 / 601;
+}
+
+/* The footer's top edge, a line fading out at both ends. */
+.site-foot {
+  border-top: 1px solid transparent;
+  border-image: linear-gradient(90deg, transparent, #a9a9ef55, transparent) 1;
+}
+
+/* Footer: the little dragons and Lumine waving. */
+.fig-party {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}
+
+.fig-dragons {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.1rem;
+}
+
+.fig-dragon {
+  width: 2.5rem;
+  aspect-ratio: 1;
+}
+
+.fig-wave {
+  flex: none;
+  width: 3.6rem;
+  aspect-ratio: 238 / 348;
+}
+
+@media (max-width: 359px) {
+  .fig-dragon {
+    width: 2.1rem;
+  }
+}
+
+@media (min-width: 640px) {
+  .fig-party {
+    gap: 1rem;
   }
 
-  50% {
-    transform: translate3d(0, 0.03rem, 0);
+  .fig-dragon {
+    width: 4.4rem;
+  }
+
+  .fig-wave {
+    width: 5.5rem;
+  }
+}
+
+/* Resume: Hu Tao beside the version cards. */
+.fig-hutao {
+  flex: none;
+  width: 4.5rem;
+  aspect-ratio: 393 / 639;
+}
+
+@media (min-width: 640px) {
+  .fig-hutao {
+    width: 7rem;
+  }
+}
+
+/* Travel: Paimon beside the title on phones, in the corner on wide screens. */
+.fig-guide {
+  flex: none;
+  width: 5.5rem;
+  aspect-ratio: 683 / 759;
+}
+
+@media (min-width: 768px) {
+  /* Standing on the divider, so a tap has her pop up from behind it. */
+  .fig-guide {
+    position: absolute;
+    right: 1.5rem;
+    bottom: -2.45rem;
+    width: clamp(7rem, 11vw, 9rem);
+  }
+}
+
+/* Travel: Lumine and Paimon on a bench under the globe, looking up at it. */
+.fig-bench {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  pointer-events: none;
+}
+
+.fig-bench__ying {
+  width: 7.5rem;
+  aspect-ratio: 424 / 370;
+}
+
+.fig-bench__paimon {
+  width: 3.55rem;
+  aspect-ratio: 181 / 304;
+  margin: 0 0 1.9rem -3.95rem;
+}
+
+@media (min-width: 640px) {
+  .fig-bench__ying {
+    width: 11rem;
+  }
+
+  .fig-bench__paimon {
+    width: 5.15rem;
+    margin: 0 0 2.9rem -5.7rem;
+  }
+}
+
+/* The slime in the bottom corner of every page. Tap it and it hops. */
+.site-slime-companion {
+  position: fixed;
+  left: 0.25rem;
+  bottom: 0.25rem;
+  z-index: 40;
+  width: clamp(6.5rem, 8vw, 8.5rem);
+  aspect-ratio: 170 / 140;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  filter: drop-shadow(0 14px 20px rgba(24, 24, 72, 0.32));
+}
+
+.fig-slime {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.fig-slime.is-hopping {
+  animation: fig-hop 0.6s cubic-bezier(0.3, 0, 0.4, 1);
+}
+
+@keyframes fig-hop {
+  30% {
+    transform: translateY(-28%) scale(0.94, 1.08);
+  }
+  60% {
+    transform: translateY(0) scale(1.08, 0.92);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fig-slime.is-hopping {
+    animation: none;
   }
 }
 
@@ -674,20 +302,6 @@ a {
      footer or the last row of content. */
   body {
     padding-bottom: 4.5rem;
-  }
-
-  .floating-paimon {
-    right: -1rem;
-    bottom: -3.2rem;
-    width: 7rem;
-  }
-
-  .paimon-hi {
-    display: none;
-  }
-
-  .paimon-hi--inline {
-    display: block;
   }
 }
 
@@ -840,20 +454,6 @@ a {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .floating-paimon__stage,
-  .floating-paimon__wing,
-  .paimon-hi__stage,
-  .confused-paimon__stage,
-  .confused-paimon__star,
-  .confused-paimon__star-aura,
-  .confused-paimon__star-core,
-  .confused-paimon__star-shine,
-  .confused-paimon__node-aura,
-  .slime-companion__stage,
-  .slime-companion__eyes,
-  .slime-companion__wing {
-    animation: none;
-  }
 
   .sakura-layer {
     display: none;
@@ -1075,9 +675,10 @@ a {
   position: relative;
 }
 
+/* At the top, as an area name is in the game; the bench sits below. */
 .area-banner {
   position: absolute;
-  inset: auto 0 26px;
+  inset: 22px 0 auto;
   z-index: 1;
   text-align: center;
   color: #fff;
@@ -1601,7 +1202,6 @@ a {
   }
 }
 
-
 /* ------------------------------------------------------------------ book */
 
 /* The book's rooms fill the screen; the site's nav, petals and slime sit on
@@ -1970,9 +1570,13 @@ body[data-book-view="reader"] .book-nav > div {
   font-size: 0.8rem;
   color: var(--muted);
 }
-@media (max-width: 400px) {
+/* Phones: the two cards share the row with Hu Tao. */
+@media (max-width: 639px) {
   .rs-pick {
-    width: 9rem;
+    flex: 1 1 0;
+    min-width: 0;
+    width: auto;
+    padding: 0.9rem 0.5rem 0.8rem;
   }
 }
 .rs-frame {

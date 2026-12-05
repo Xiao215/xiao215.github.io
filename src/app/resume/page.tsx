@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { PaimonHi } from "@/components/floating-paimon";
 import { PageHeader } from "@/components/page-header";
 import { ResumePicker } from "@/components/resume-picker";
+import { SiteFooter } from "@/components/site-footer";
 import { SiteNav } from "@/components/site-nav";
 
 export const metadata: Metadata = {
@@ -19,19 +19,12 @@ export default function ResumePage() {
         <PageHeader
           eyebrow="Resume"
           title="Resume"
-          lede="Select a version to preview."
-          aside={
-            // Paimon waves from the corner on wide screens and sits inline
-            // beside the title on phones.
-            <>
-              <PaimonHi />
-              <PaimonHi inline />
-            </>
-          }
         />
 
         <ResumePicker />
       </section>
+
+      <SiteFooter />
     </main>
   );
 }

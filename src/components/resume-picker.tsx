@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ExternalLink } from "lucide-react";
 import { resumes } from "@/lib/site-data";
+import { ResumeHuTao } from "@/components/figures";
 import { Emblem, FrameCorner } from "@/components/teyvat-art";
 
 const BLURB: Record<string, string> = {
@@ -18,9 +18,13 @@ export function ResumePicker() {
   return (
     <>
       {/* The versions as emblem cards: a cog for software, an orbiting star
-          for machine learning. */}
-      <div className="mb-8 flex flex-wrap items-end gap-4">
-        <div role="tablist" aria-label="Resume version" className="flex flex-wrap gap-3">
+          for machine learning. Hu Tao stands beside them. */}
+      <div className="mb-8 flex items-end gap-3 sm:gap-4">
+        <div
+          role="tablist"
+          aria-label="Resume version"
+          className="flex min-w-0 flex-1 gap-3 sm:flex-none"
+        >
           {resumes.map((resume) => {
             const active = resume.slug === selectedSlug;
 
@@ -44,15 +48,7 @@ export function ResumePicker() {
             );
           })}
         </div>
-        <a
-          href={selectedResume.viewHref}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="tp-btn"
-        >
-          <ExternalLink className="size-4" aria-hidden="true" />
-          Open in new tab
-        </a>
+        <ResumeHuTao />
       </div>
 
       {/* The PDF in an ornate frame. */}

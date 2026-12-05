@@ -3,10 +3,11 @@ import Link from "next/link";
 import { BookOpen } from "lucide-react";
 import { ContactButtons } from "@/components/contact-buttons";
 import { ExperienceList } from "@/components/experience-list";
-import { FloatingPaimon } from "@/components/floating-paimon";
+import { HomePaimon, ShelfCat } from "@/components/figures";
 import { ProjectsSection } from "@/components/projects-section";
 import { ResearchSection } from "@/components/research-section";
 import { SectionHeading } from "@/components/section-heading";
+import { SiteFooter } from "@/components/site-footer";
 import { SiteNav } from "@/components/site-nav";
 import "./home.css";
 
@@ -71,7 +72,7 @@ export default function Home() {
               priority
               className="aspect-square w-64 object-cover sm:w-80"
             />
-            <FloatingPaimon />
+            <HomePaimon />
           </figure>
         </div>
       </section>
@@ -91,35 +92,27 @@ export default function Home() {
           title="Little Things"
           note="A book for every year."
         />
-        <Link href="/book/" className="hm-shelf">
-          <span className="hm-mini" aria-hidden="true">
-            <Image
-              src="/book/photos/placeholder-square.webp"
-              alt=""
-              width={600}
-              height={600}
-            />
-            <b>2026</b>
-          </span>
-          <span className="tp-btn lg">
-            <BookOpen className="size-5" aria-hidden="true" strokeWidth={2} />
-            <span>Open the bookshelf</span>
-          </span>
-        </Link>
+        <div className="hm-shelf-row">
+          <Link href="/book/" className="hm-shelf">
+            <span className="hm-mini" aria-hidden="true">
+              <Image
+                src="/book/photos/placeholder-square.webp"
+                alt=""
+                width={600}
+                height={600}
+              />
+              <b>2026</b>
+            </span>
+            <span className="tp-btn lg">
+              <BookOpen className="size-5" aria-hidden="true" strokeWidth={2} />
+              <span>Open the bookshelf</span>
+            </span>
+          </Link>
+          <ShelfCat />
+        </div>
       </section>
 
-      <footer
-        id="contact"
-        className="hm-foot flex flex-col gap-4 py-8 text-sm text-muted sm:flex-row sm:items-center sm:justify-between"
-      >
-        <p>&copy; 2026 Xiao Zhang</p>
-        <a
-          href="mailto:zhxiao@cs.toronto.edu"
-          className="hover:text-accent-strong"
-        >
-          zhxiao [at] cs [dot] toronto [dot] edu
-        </a>
-      </footer>
+      <SiteFooter />
     </main>
   );
 }

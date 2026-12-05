@@ -10,19 +10,21 @@ export function PageHeader({
 }: {
   eyebrow: string;
   title: string;
-  lede: string;
+  lede?: string;
   aside?: ReactNode;
 }) {
   return (
     <header className="mb-6">
-      <div className="relative flex items-end justify-between gap-6 md:pr-40">
+      <div
+        className={`relative flex items-end justify-between gap-6${aside ? " md:pr-40" : ""}`}
+      >
         <div className="min-w-0">
           <p className="tp-eyebrow">
             <i aria-hidden="true" />
             {eyebrow}
           </p>
           <h1 className="tp-title">{title}</h1>
-          <p className="tp-lede">{lede}</p>
+          {lede && <p className="tp-lede">{lede}</p>}
         </div>
         {aside}
       </div>

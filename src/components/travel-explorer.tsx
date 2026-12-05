@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { GlobeBench } from "@/components/figures";
 import {
   antipodeOf,
   codeFor,
@@ -241,6 +242,7 @@ export function TravelExplorer() {
               </div>
               <p className="area-banner__sub">{place.country}</p>
             </div>
+            <GlobeBench />
           </div>
 
         </div>

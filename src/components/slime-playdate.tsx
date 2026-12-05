@@ -38,7 +38,7 @@ const tapCaptions: Record<BallKind, string> = {
   shuttle: "Shuttlecock. Lots of drag, barely bounces, and it always flips cork-first.",
 };
 
-// Same flap rates and pop timing as the corner companion (slime-companion.tsx).
+// Flap rates and pop timing for the playdate slime.
 const calmWingFrequency = 1 / 5.2;
 const excitedWingFrequency = 1 / 0.62;
 const popDuration = 0.78;

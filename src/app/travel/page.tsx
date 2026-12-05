@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
+import { TravelPaimon } from "@/components/figures";
 import { PageHeader } from "@/components/page-header";
+import { SiteFooter } from "@/components/site-footer";
 import { SiteNav } from "@/components/site-nav";
 import { TravelExplorer } from "@/components/travel-explorer";
 
 export const metadata: Metadata = {
   title: "Travel",
-  description: "An interactive globe of the cities and routes Xiao Zhang has travelled.",
+  description:
+    "An interactive globe of the cities and routes Xiao Zhang has travelled.",
   openGraph: { title: "Travel", url: "/travel/" },
 };
 
@@ -18,11 +21,13 @@ export default function TravelPage() {
         <PageHeader
           eyebrow="Travel map"
           title="Places I have been."
-          lede="A small interactive map of cities and routes, not a full timeline."
+          aside={<TravelPaimon />}
         />
 
         <TravelExplorer />
       </section>
+
+      <SiteFooter />
     </main>
   );
 }

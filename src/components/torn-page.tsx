@@ -1,12 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { ConfusedPaimon } from "@/components/floating-paimon";
+import { PeekingPaimon } from "@/components/figures";
 
 /**
- * The 404's page, torn out of the book. Paimon peeks up through the hole and
- * comes up further when you point at it; tap her and she says her line, and
- * stays up until you tap again.
+ * The 404's page, torn out of the book. Paimon peeks up through the hole,
+ * puzzled, and comes up further when you point at it; tap her and she
+ * cheers up and says her line, and stays up until you tap again.
  */
 export function TornPage() {
   const [talking, setTalking] = useState(false);
@@ -26,7 +26,7 @@ export function TornPage() {
         </svg>
         <span className="nf-hole-sky" aria-hidden="true">
           <span className="nf-peek">
-            <ConfusedPaimon />
+            <PeekingPaimon talking={talking} />
           </span>
         </span>
       </button>

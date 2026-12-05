@@ -5,7 +5,7 @@ export const contactLinks = [
     label: "Scholar",
     href: "https://scholar.google.com/citations?hl=en&user=_PvbotcAAAAJ",
   },
-  { label: "Email", href: "mailto:zhxiao@cs.toronto.edu" },
+  { label: "Email", href: "mailto:zhxiao@google.com" },
 ];
 
 export const resumes = [
