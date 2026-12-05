@@ -10,12 +10,11 @@ import { SectionHeading } from "@/components/section-heading";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteNav } from "@/components/site-nav";
 import "./home.css";
+import { PageShell } from "@/components/page-shell";
 
 export default function Home() {
   return (
-    <main
-      className="home mx-auto flex min-h-screen w-[calc(100%_-_3rem)] max-w-6xl flex-col py-8 sm:w-[calc(100%_-_5rem)] lg:w-[calc(100%_-_6rem)]"
-    >
+    <PageShell className="home">
       <SiteNav />
 
       <section
@@ -113,6 +112,6 @@ export default function Home() {
       </section>
 
       <SiteFooter />
-    </main>
+    </PageShell>
   );
 }

@@ -9,7 +9,6 @@
   --line: #5c526f;
   --accent: #a9a9ef;
   --accent-strong: #f1a5d8;
-  --accent-pink: #d890c0;
   --accent-warm: #f0d8c0;
   /* The book's serif, loaded in layout.tsx, for titles and headings. */
   --font-display-serif: var(--font-display), Georgia, serif;
@@ -24,7 +23,6 @@
   --color-line: var(--line);
   --color-accent: var(--accent);
   --color-accent-strong: var(--accent-strong);
-  --color-accent-pink: var(--accent-pink);
   --color-accent-warm: var(--accent-warm);
   --font-sans: Arial, Helvetica, sans-serif;
   --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
@@ -65,28 +63,6 @@ body {
 
 a {
   text-underline-offset: 4px;
-}
-
-@keyframes slime-surprise-pop {
-  0% {
-    opacity: 0;
-    transform: translate3d(-50%, 0.35rem, 0) scale(0.55) rotate(-8deg);
-  }
-
-  22% {
-    opacity: 1;
-    transform: translate3d(-50%, -0.15rem, 0) scale(1.08) rotate(6deg);
-  }
-
-  70% {
-    opacity: 1;
-    transform: translate3d(-50%, -0.3rem, 0) scale(1) rotate(0deg);
-  }
-
-  100% {
-    opacity: 0;
-    transform: translate3d(-50%, -0.65rem, 0) scale(0.92) rotate(8deg);
-  }
 }
 
 /* ---- Figures: the Spine rigs around the site (src/components/figures.tsx). */
@@ -159,6 +135,12 @@ a {
 .fig-dragon {
   width: 2.5rem;
   aspect-ratio: 1;
+}
+
+/* The sea dragon floats, so its frame reaches below its shadow (the tail
+   curls down past it). Sink it until the shadow sits on the line. */
+.fig-dragon-sea {
+  transform: translateY(14%);
 }
 
 .fig-wave {
@@ -309,7 +291,11 @@ a {
 .hoyo-backdrop {
   --backdrop-edge: 0px;
   position: fixed;
-  inset: 0;
+  /* As tall as the screen with the address bar hidden, so it never resizes
+     while the bar slides in and out during a scroll. */
+  inset: 0 0 auto;
+  height: 100vh;
+  height: 100lvh;
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
@@ -358,105 +344,6 @@ a {
       rgb(24 26 40 / 0.66) 45%,
       rgb(24 26 40 / 0.84)
     );
-  }
-}
-
-.sakura-layer {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.sakura-petal {
-  position: absolute;
-  top: -12vh;
-  left: 0;
-  display: block;
-  animation: sakura-fall var(--duration) linear var(--delay) infinite;
-  transform: translate3d(var(--start-x), -12vh, 0);
-  will-change: transform;
-}
-
-.sakura-petal__gust {
-  display: block;
-  width: 100%;
-  height: 100%;
-  animation: sakura-wind-push var(--duration) ease-in-out var(--delay) infinite;
-  will-change: transform;
-}
-
-.sakura-petal__image {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  filter: drop-shadow(0 8px 12px rgba(72, 72, 144, 0.12));
-  animation: sakura-spin var(--duration) linear var(--delay) infinite;
-  transform: rotate(var(--rotation));
-  will-change: transform;
-}
-
-@keyframes sakura-fall {
-  0% {
-    transform: translate3d(var(--start-x), -12vh, 0);
-  }
-
-  50% {
-    transform: translate3d(
-        calc(var(--start-x) + (var(--drift) * 0.45)),
-        48vh,
-        0
-      );
-  }
-
-  100% {
-    transform: translate3d(
-        calc(var(--start-x) + var(--drift)),
-        112vh,
-        0
-      );
-  }
-}
-
-@keyframes sakura-wind-push {
-  0%,
-  30% {
-    transform: translateX(0);
-  }
-
-  44% {
-    transform: translateX(calc(var(--gust) * 0.32));
-  }
-
-  58% {
-    transform: translateX(var(--gust));
-  }
-
-  100% {
-    transform: translateX(calc(var(--gust) * 0.72));
-  }
-}
-
-@keyframes sakura-spin {
-  0% {
-    transform: rotate(var(--rotation));
-  }
-
-  50% {
-    transform: rotate(calc(var(--rotation) + 360deg));
-  }
-
-  100% {
-    transform: rotate(calc(var(--rotation) + 720deg));
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-
-  .sakura-layer {
-    display: none;
   }
 }
 
@@ -1218,10 +1105,6 @@ a {
   pointer-events: auto;
 }
 
-body[data-book-view] .sakura-layer {
-  z-index: 32;
-}
-
 body[data-book-view] .site-slime-companion {
   left: auto;
   right: 0.5rem;
@@ -1230,7 +1113,6 @@ body[data-book-view] .site-slime-companion {
 }
 
 body[data-book-view="reader"] .book-nav,
-body[data-book-view="reader"] .sakura-layer,
 body[data-book-view="reader"] .site-slime-companion {
   opacity: 0;
   pointer-events: none;
@@ -1372,29 +1254,12 @@ body[data-book-view="reader"] .book-nav > div {
   white-space: nowrap;
 }
 
-.tp-card {
-  position: relative;
-  border-radius: 6px;
-  background: #313643bf;
-  box-shadow: 0 0 0 1px #5c526fb3, 0 12px 34px #1818482e;
-}
-.tp-card::before {
-  content: "";
-  position: absolute;
-  inset: 8px;
-  border: 1px solid #a9a9ef2e;
-  border-radius: 3px;
-  pointer-events: none;
-}
 .tp-lede {
   margin-top: 1rem;
   max-width: 42rem;
   font-size: 1.125rem;
   line-height: 2rem;
   color: var(--muted);
-}
-.tp-eyebrow svg {
-  flex: none;
 }
 
 /* ---- Waypoint: the active nav link's marker, after Genshin's teleport

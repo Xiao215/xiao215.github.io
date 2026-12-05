@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { GlobeBench } from "@/components/figures";
 import {
   antipodeOf,
@@ -126,6 +126,25 @@ function legsTouching(index: number) {
     });
 }
 
+/** Clocks only show minutes, so a tick every 20s is plenty. */
+function everyTwentySeconds(onTick: () => void) {
+  const timer = window.setInterval(onTick, 20000);
+  return () => window.clearInterval(timer);
+}
+
+/**
+ * The local time owns its own clock, so the tick re-renders this text and not
+ * the whole explorer. The server has no "now", so it renders a dash.
+ */
+function LocalTime({ place }: { place: (typeof travelPlaces)[number] }) {
+  const time = useSyncExternalStore(
+    everyTwentySeconds,
+    () => localTimeAt(place),
+    () => "—",
+  );
+  return <>{time}</>;
+}
+
 function GuildSeal() {
   return (
     <svg viewBox="0 0 100 100" className="permit__seal" aria-hidden="true">
@@ -147,12 +166,12 @@ export function TravelExplorer() {
   // The ticket reads as arriving at the city you have selected.
   const [ticketTo, setTicketTo] = useState(START);
   const [query, setQuery] = useState("");
-  const [mounted, setMounted] = useState(false);
-  const [, setClockTick] = useState(0);
 
   const place = travelPlaces[selected];
   const connections = useMemo(() => legsTouching(selected), [selected]);
   const flightCount = connections.filter((leg) => leg.kind !== "ground").length;
+  // Scans every land dot, so only redo it when the city changes.
+  const antipode = useMemo(() => antipodeOf(travelPlaces[selected]), [selected]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -162,8 +181,6 @@ export function TravelExplorer() {
       selected: START,
       fill: 0.88,
       focus: true,
-      daylight: false,
-      sprite: "/assets/paimon/waving/paimon.png",
       // The state setters are stable, so this closure never goes stale.
       onSelect: (_place, index) => {
         setSelected(index);
@@ -172,16 +189,10 @@ export function TravelExplorer() {
       },
     });
     globeRef.current = globe;
-    setMounted(true);
     return () => {
       globe.destroy();
       globeRef.current = null;
     };
-  }, []);
-
-  useEffect(() => {
-    const timer = window.setInterval(() => setClockTick((tick) => tick + 1), 20000);
-    return () => window.clearInterval(timer);
   }, []);
 
   function goTo(index: number, leg?: GlobeLeg) {
@@ -316,7 +327,9 @@ export function TravelExplorer() {
               </div>
               <div>
                 <dt>Time there now</dt>
-                <dd>{mounted ? localTimeAt(place) : "—"}</dd>
+                <dd>
+                  <LocalTime place={place} />
+                </dd>
               </div>
               <div>
                 <dt>Flights</dt>
@@ -324,7 +337,7 @@ export function TravelExplorer() {
               </div>
               <div>
                 <dt>Other side</dt>
-                <dd>{antipodeOf(place)}</dd>
+                <dd>{antipode}</dd>
               </div>
             </dl>
           </div>

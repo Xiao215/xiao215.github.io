@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Libre_Baskerville } from "next/font/google";
 import { HoyoBackdrop } from "@/components/hoyo-backdrop";
 import { CornerSlime } from "@/components/figures";
+import { ogImages } from "@/lib/og";
+import { siteUrl } from "@/lib/site-data";
 import "./globals.css";
 
 // The book's serif, used site-wide for titles and section headings only.
@@ -12,10 +14,11 @@ const displaySerif = Libre_Baskerville({
   variable: "--font-display",
 });
 
-export const siteUrl = "https://xiao215.github.io";
 const siteName = "Xiao's Tea Pot";
+// What a shared link says about the site: the fun side, not the CV. The
+// quote is Zhongli's "Chat: Journey" voice line from Genshin Impact.
 const siteDescription =
-  "Xiao Zhang is a software engineer at Google Cloud and a research collaborator at Vector Institute working on LLM agents.";
+  "A cozy little tea pot on the internet, steeping whatever I happen to love. “Every journey has its final day. Don't rush.” (Zhongli)";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -36,14 +39,7 @@ export const metadata: Metadata = {
     siteName,
     type: "website",
     url: "/",
-    images: [
-      {
-        url: "/assets/photos/pfp.webp",
-        width: 420,
-        height: 420,
-        alt: "Portrait of Xiao Zhang",
-      },
-    ],
+    images: ogImages,
   },
   twitter: {
     card: "summary",

@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { SiteNav } from "@/components/site-nav";
 import { SlimePlaydate } from "@/components/slime-playdate";
+import { ogImages } from "@/lib/og";
+import { PageShell } from "@/components/page-shell";
 
 export const metadata: Metadata = {
   title: "Sport",
   description:
     "Badminton, basketball and tennis on Xiao Zhang's site, and a slime to throw them at.",
-  openGraph: { title: "Sport", url: "/sport/" },
+  openGraph: { title: "Sport", url: "/sport/", images: ogImages },
   // Hidden for now: out of the nav and sitemap, and not indexed. The page
   // still works for anyone with the link.
   robots: { index: false, follow: false },
@@ -14,7 +16,7 @@ export const metadata: Metadata = {
 
 export default function SportPage() {
   return (
-    <main className="mx-auto flex min-h-screen w-[calc(100%_-_3rem)] max-w-6xl flex-col py-8 sm:w-[calc(100%_-_5rem)] lg:w-[calc(100%_-_6rem)]">
+    <PageShell>
       <SiteNav />
 
       <section className="py-12 sm:py-16">
@@ -32,6 +34,6 @@ export default function SportPage() {
 
         <SlimePlaydate />
       </section>
-    </main>
+    </PageShell>
   );
 }

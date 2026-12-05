@@ -1,3 +1,9 @@
+/** Where the site lives; used for absolute links in metadata, robots and the sitemap. */
+export const siteUrl = "https://xiao215.github.io";
+
+/** The address people write to; the footer shows it spelled out. */
+export const email = "zhxiao@google.com";
+
 export const contactLinks = [
   { label: "GitHub", href: "https://github.com/Xiao215" },
   { label: "LinkedIn", href: "https://www.linkedin.com/in/xiao215/" },
@@ -5,7 +11,7 @@ export const contactLinks = [
     label: "Scholar",
     href: "https://scholar.google.com/citations?hl=en&user=_PvbotcAAAAJ",
   },
-  { label: "Email", href: "mailto:zhxiao@google.com" },
+  { label: "Email", href: `mailto:${email}` },
 ];
 
 export const resumes = [
@@ -13,13 +19,11 @@ export const resumes = [
     name: "Software",
     slug: "software",
     href: "https://drive.google.com/file/d/1eOFepl2Mfsk5X1DANQqtrFkcyQktwZ9u/preview",
-    viewHref: "https://drive.google.com/file/d/1eOFepl2Mfsk5X1DANQqtrFkcyQktwZ9u/view",
   },
   {
     name: "Machine Learning",
     slug: "machine-learning",
     href: "https://drive.google.com/file/d/1pSJX5jQz3GYFS1BhL_RRn-rhOCGgFJW9/preview",
-    viewHref: "https://drive.google.com/file/d/1pSJX5jQz3GYFS1BhL_RRn-rhOCGgFJW9/view",
   },
 ];
 

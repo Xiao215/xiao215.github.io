@@ -552,7 +552,11 @@ class Player implements HoyoPlayer {
     post[13] = (-2 * cy * k) / h;
     multiply(this.proj, post, this.baseProj);
     multiply(this.viewProj, this.proj, this.view);
-    if (!this.raf) this.draw();
+    // Draw now, even mid-loop: resizing the canvas wipes it, and waiting for
+    // the next frame would show that blank (black) buffer. On phones the
+    // address bar slides in and out while scrolling and resizes every frame,
+    // which made the backdrop flicker black.
+    this.draw();
   }
 
   /* ---------------- events and input ---------------- */

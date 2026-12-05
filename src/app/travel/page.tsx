@@ -4,17 +4,19 @@ import { PageHeader } from "@/components/page-header";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteNav } from "@/components/site-nav";
 import { TravelExplorer } from "@/components/travel-explorer";
+import { ogImages } from "@/lib/og";
+import { PageShell } from "@/components/page-shell";
 
 export const metadata: Metadata = {
   title: "Travel",
   description:
     "An interactive globe of the cities and routes Xiao Zhang has travelled.",
-  openGraph: { title: "Travel", url: "/travel/" },
+  openGraph: { title: "Travel", url: "/travel/", images: ogImages },
 };
 
 export default function TravelPage() {
   return (
-    <main className="mx-auto flex min-h-screen w-[calc(100%_-_3rem)] max-w-6xl flex-col py-8 sm:w-[calc(100%_-_5rem)] lg:w-[calc(100%_-_6rem)]">
+    <PageShell>
       <SiteNav />
 
       <section className="py-12 sm:py-16">
@@ -28,6 +30,6 @@ export default function TravelPage() {
       </section>
 
       <SiteFooter />
-    </main>
+    </PageShell>
   );
 }

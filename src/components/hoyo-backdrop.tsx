@@ -6,7 +6,8 @@
 // until then the site's own dark background shows. It never takes pointer
 // events, pauses while the tab is hidden, shows a still frame under reduced
 // motion, and renders nothing if WebGL is missing. Pages under /scenes/<slug>/
-// draw their own scene, so it unmounts there: one WebGL scene at a time.
+// and the book draw their own scene, so it unmounts there: one WebGL scene at
+// a time.
 
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -44,8 +45,13 @@ function frame(w: number, h: number) {
   return { focus: { x: 0, y: TOP - vh / 2, zoom: k / cover }, edge };
 }
 
-function isScenePage(pathname: string | null) {
-  return (pathname ?? "/").replace(/\/+$/, "").startsWith("/scenes/");
+/**
+ * Pages that cover the whole screen with their own scene: /scenes/<slug>/
+ * and the book's room. Drawing the backdrop under them would be wasted work.
+ */
+function coversBackdrop(pathname: string | null) {
+  const path = (pathname ?? "/").replace(/\/+$/, "");
+  return path.startsWith("/scenes/") || path === "/book";
 }
 
 function hasWebGL() {
@@ -61,7 +67,7 @@ function hasWebGL() {
 
 export function HoyoBackdrop() {
   const pathname = usePathname();
-  const off = isScenePage(pathname);
+  const off = coversBackdrop(pathname);
   const [idle, setIdle] = useState(false);
 
   // Wait until the page is interactive, and skip it for data savers and when WebGL is missing.

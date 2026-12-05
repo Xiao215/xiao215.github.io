@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteNav } from "@/components/site-nav";
+import { PageShell } from "@/components/page-shell";
 
 export const metadata: Metadata = {
   title: "Scenes",
@@ -73,7 +74,7 @@ const scenes = [
 
 export default function ScenesPage() {
   return (
-    <main className="mx-auto flex min-h-screen w-[calc(100%_-_3rem)] max-w-6xl flex-col py-8 sm:w-[calc(100%_-_5rem)] lg:w-[calc(100%_-_6rem)]">
+    <PageShell>
       <SiteNav />
       <section className="py-12 sm:py-16">
         <h1 className="text-4xl font-semibold leading-tight text-foreground sm:text-5xl">Scenes</h1>
@@ -98,6 +99,6 @@ export default function ScenesPage() {
           non-commercial.
         </p>
       </section>
-    </main>
+    </PageShell>
   );
 }

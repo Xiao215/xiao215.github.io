@@ -16,7 +16,7 @@ export function SiteNav() {
   const pathname = usePathname();
 
   return (
-    <nav className="sticky top-4 z-40 rounded-md border border-line/60 bg-surface-soft/72 px-4 py-3 text-sm shadow-[0_18px_60px_rgba(24,24,72,0.18)] backdrop-blur-xl">
+    <nav className="sticky top-4 z-40 rounded-md border border-line/60 bg-surface-soft/72 px-4 py-3 text-sm shadow-[0_18px_60px_rgba(24,24,72,0.18)] backdrop-blur-md">
       <div className="flex flex-col gap-7 sm:flex-row sm:items-center sm:justify-between">
         <Link
           href="/"
@@ -32,7 +32,7 @@ export function SiteNav() {
           />
           <span className="relative">
             Xiao&apos;s Tea Pot
-            <span className="absolute -bottom-1 left-0 h-px w-0 bg-accent-strong transition-all duration-300 group-hover:w-full" />
+            <span className="absolute -bottom-1 left-0 h-px w-full origin-left scale-x-0 bg-accent-strong transition-transform duration-300 group-hover:scale-x-100" />
           </span>
         </Link>
 

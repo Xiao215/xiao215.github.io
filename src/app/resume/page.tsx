@@ -3,16 +3,18 @@ import { PageHeader } from "@/components/page-header";
 import { ResumePicker } from "@/components/resume-picker";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteNav } from "@/components/site-nav";
+import { ogImages } from "@/lib/og";
+import { PageShell } from "@/components/page-shell";
 
 export const metadata: Metadata = {
   title: "Resume",
   description: "Software and machine learning resumes for Xiao Zhang.",
-  openGraph: { title: "Resume", url: "/resume/" },
+  openGraph: { title: "Resume", url: "/resume/", images: ogImages },
 };
 
 export default function ResumePage() {
   return (
-    <main className="mx-auto flex min-h-screen w-[calc(100%_-_3rem)] max-w-6xl flex-col py-8 sm:w-[calc(100%_-_5rem)] lg:w-[calc(100%_-_6rem)]">
+    <PageShell>
       <SiteNav />
 
       <section className="py-12 sm:py-16">
@@ -25,6 +27,6 @@ export default function ResumePage() {
       </section>
 
       <SiteFooter />
-    </main>
+    </PageShell>
   );
 }

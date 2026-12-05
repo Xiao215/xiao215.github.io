@@ -25,9 +25,6 @@ const simplify = (lines) =>
   lines.map((line) => line.map(([lng, lat]) => [round(lng), round(lat)]));
 
 const coast = simplify(mesh(topology, topology.objects.land).coordinates);
-const borders = simplify(
-  mesh(topology, topology.objects.countries, (a, b) => a !== b).coordinates,
-);
 
 const landFeature = feature(topology, topology.objects.land);
 const geometries =
@@ -170,11 +167,11 @@ function sampleLand(step) {
 }
 
 const stipple = sampleLand(0.95);
-const output = { coast, borders, stipple };
+const output = { coast, stipple };
 const file = path.join(root, "src/lib/globe-geometry.json");
 fs.writeFileSync(file, JSON.stringify(output));
 
 console.log(
-  `globe-geometry.json · ${coast.length} coast lines · ${borders.length} borders · ` +
+  `globe-geometry.json · ${coast.length} coast lines · ` +
     `${stipple.length} land dots · ${(fs.statSync(file).size / 1024).toFixed(0)}KB`,
 );

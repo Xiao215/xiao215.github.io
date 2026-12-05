@@ -73,6 +73,55 @@ function loadFiles(rig: string) {
   return p;
 }
 
+/**
+ * Heavy steps (a new WebGL context, a texture upload, measuring the frame)
+ * wait their turn here and run a few milliseconds' worth per frame, so a row
+ * of figures scrolling into view starts over several frames, not in one hitch.
+ */
+const tasks: (() => void)[] = [];
+let pumping = 0;
+
+function pump() {
+  pumping = 0;
+  const start = performance.now();
+  do {
+    try {
+      tasks.shift()?.();
+    } catch (err) {
+      console.error(err);
+    }
+  } while (tasks.length && performance.now() - start < 6);
+  if (tasks.length) pumping = requestAnimationFrame(pump);
+}
+
+/** Queue a heavy step; returns a function that takes it back out. */
+function enqueue(task: () => void) {
+  tasks.push(task);
+  if (!pumping) pumping = requestAnimationFrame(pump);
+  return () => {
+    const i = tasks.indexOf(task);
+    if (i >= 0) tasks.splice(i, 1);
+  };
+}
+
+/**
+ * One clock for every figure. Each steps at 30fps on its own offset, so with
+ * several on screen only some of them do work in any one frame, and the
+ * page keeps scrolling at full speed.
+ */
+const FRAME_MS = 1000 / 30;
+const running = new Set<Figure>();
+let clock = 0;
+
+function tickAll(now: number) {
+  clock = 0;
+  for (const figure of running) figure.tick(now);
+  if (running.size) clock = requestAnimationFrame(tickAll);
+}
+
+/** Measured frames, by rig and options, so a figure that comes back skips the sweep. */
+const boxes = new Map<string, Box>();
+
 type Options = {
   skin?: string;
   hide?: string[];
@@ -94,14 +143,16 @@ class Figure {
   private sway: ((track: string, t: number) => void) | null = null;
   private box: Box = { x: 0, y: 0, w: 1, h: 1 };
   private time = 0;
-  private raf = 0;
   private last = 0;
+  private next = 0;
   private visible = false;
   private ready = false;
   private disposed = false;
   private current: Tracks = [];
   private muted: string[] = [];
   private reduce: boolean;
+  /** The canvas's size in device pixels, measured on resize, not every frame. */
+  private size = { w: 1, h: 1 };
 
   constructor(
     readonly canvas: HTMLCanvasElement,
@@ -126,8 +177,13 @@ class Figure {
   }
 
   async load(rig: string, tracks: Tracks) {
-    const { json, atlas: atlasText, images } = await loadFiles(rig);
-    if (this.disposed) return;
+    const files = await loadFiles(rig);
+    // Each heavy step runs inside its queued turn, not after it, so two
+    // figures never build in the same frame.
+    enqueue(() => this.disposed || this.build(rig, files, tracks));
+  }
+
+  private build(rig: string, { json, atlas: atlasText, images }: RigFiles, tracks: Tracks) {
     const atlas = new TextureAtlas(atlasText);
     for (const page of atlas.pages) page.setTexture(new GLTexture(this.ctx, images.get(page.name)!));
     const data = new SkeletonJson(new AtlasAttachmentLoader(atlas)).readSkeletonData(json);
@@ -142,7 +198,22 @@ class Figure {
     stateData.defaultMix = 0.25;
     this.state = new AnimationState(stateData);
     this.state.timeScale = this.opts.timeScale;
-    this.box = this.opts.box ?? this.sweep([tracks, ...this.opts.poses]);
+    const poses = [tracks, ...this.opts.poses];
+    const key = JSON.stringify([rig, this.opts.skin, this.opts.hide, poses]);
+    const box = this.opts.box ?? boxes.get(key);
+    if (box) return this.begin(tracks, box);
+    // Measuring takes a turn of its own.
+    enqueue(() => {
+      if (this.disposed) return;
+      const swept = this.sweep(poses);
+      boxes.set(key, swept);
+      this.begin(tracks, swept);
+    });
+  }
+
+  /** Show the first frame and start animating. */
+  private begin(tracks: Tracks, box: Box) {
+    this.box = box;
     this.setTracks(tracks, true);
     // Settle into the pose before the first frame is shown.
     this.step(this.reduce ? 0.6 : 0.05);
@@ -254,18 +325,25 @@ class Figure {
   }
 
   private loop() {
-    if (this.raf || !this.ready || this.reduce || !this.visible || this.disposed) return;
+    if (running.has(this) || !this.ready || this.reduce || !this.visible || this.disposed) return;
     this.last = performance.now();
-    const tick = (now: number) => {
-      this.raf = 0;
-      if (!this.visible || this.disposed || document.hidden) return;
-      const dt = Math.min(0.05, (now - this.last) / 1000);
-      this.last = now;
-      this.step(dt);
-      this.draw();
-      this.raf = requestAnimationFrame(tick);
-    };
-    this.raf = requestAnimationFrame(tick);
+    this.next = this.last + Math.random() * FRAME_MS;
+    running.add(this);
+    if (!clock) clock = requestAnimationFrame(tickAll);
+  }
+
+  /** Called by the shared clock every frame; steps when this figure is due. */
+  tick(now: number) {
+    if (!this.visible || this.disposed || document.hidden) {
+      running.delete(this);
+      return;
+    }
+    if (now < this.next) return;
+    this.next = Math.max(this.next + FRAME_MS, now);
+    const dt = Math.min(0.1, (now - this.last) / 1000);
+    this.last = now;
+    this.step(dt);
+    this.draw();
   }
 
   resume() {
@@ -286,12 +364,20 @@ class Figure {
     this.muteSlots();
   }
 
+  /** Measure the canvas; called when it is created and when it resizes. */
+  measure() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.size = {
+      w: Math.max(1, Math.round(this.canvas.clientWidth * dpr)),
+      h: Math.max(1, Math.round(this.canvas.clientHeight * dpr)),
+    };
+    this.draw();
+  }
+
   draw() {
     if (!this.ready) return;
     const c = this.canvas;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = Math.max(1, Math.round(c.clientWidth * dpr));
-    const h = Math.max(1, Math.round(c.clientHeight * dpr));
+    const { w, h } = this.size;
     if (c.width !== w || c.height !== h) {
       c.width = w;
       c.height = h;
@@ -320,7 +406,7 @@ class Figure {
 
   dispose() {
     this.disposed = true;
-    cancelAnimationFrame(this.raf);
+    running.delete(this);
     this.batcher.dispose();
     this.shader.dispose();
     this.gl.getExtension("WEBGL_lose_context")?.loseContext();
@@ -384,10 +470,14 @@ export function SpineFigure({
     const holder = boxRef.current;
     if (!holder) return;
     const opts = JSON.parse(optsKey);
-    // A page can hold only about 16 WebGL canvases, so a figure has one only
-    // while it is on or near the screen, and gives it back when far away.
+    // A page can hold only about 16 WebGL canvases, so a figure takes one as
+    // it comes within 400px of the screen and gives it back only once it is
+    // 1200px away: scrolling back and forth does not rebuild it every time.
     let live: { figure: Figure; canvas: HTMLCanvasElement; ro: ResizeObserver } | null = null;
+    let cancel: (() => void) | null = null;
+    let onScreen = false;
     const mount = () => {
+      cancel = null;
       // A fresh canvas each time: a canvas never gets a working context back.
       const canvas = document.createElement("canvas");
       canvas.style.cssText = "display:block;width:100%;height:100%";
@@ -401,13 +491,15 @@ export function SpineFigure({
       }
       figure.setMuted(muteRef.current);
       figure.load(opts.rig, tracksRef.current).catch(() => {});
-      figure.setVisible(true);
-      const ro = new ResizeObserver(() => figure.draw());
+      figure.setVisible(onScreen);
+      const ro = new ResizeObserver(() => figure.measure());
       ro.observe(canvas);
       figureRef.current = figure;
       live = { figure, canvas, ro };
     };
     const unmount = () => {
+      cancel?.();
+      cancel = null;
       if (!live) return;
       live.ro.disconnect();
       live.figure.dispose();
@@ -415,18 +507,28 @@ export function SpineFigure({
       live = null;
       figureRef.current = null;
     };
-    // Near: keep a canvas. On screen: animate.
+    // Near: get a canvas (in turn). Far: give it back. On screen: animate.
     const near = new IntersectionObserver(
-      ([entry]) => (entry.isIntersecting ? live || mount() : unmount()),
+      ([entry]) => {
+        if (entry.isIntersecting && !live && !cancel) cancel = enqueue(mount);
+      },
       { rootMargin: "400px" },
     );
-    const seen = new IntersectionObserver(([entry]) => live?.figure.setVisible(entry.isIntersecting));
+    const far = new IntersectionObserver(([entry]) => entry.isIntersecting || unmount(), {
+      rootMargin: "1200px",
+    });
+    const seen = new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+      live?.figure.setVisible(onScreen);
+    });
     near.observe(holder);
+    far.observe(holder);
     seen.observe(holder);
     const onVisibility = () => live?.figure.resume();
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
       near.disconnect();
+      far.disconnect();
       seen.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
       unmount();

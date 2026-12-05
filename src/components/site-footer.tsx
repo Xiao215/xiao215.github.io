@@ -1,3 +1,4 @@
+import { email } from "@/lib/site-data";
 import { FooterParty } from "./figures";
 
 // The foot of the main pages: the little dragons and Lumine waving goodbye,
@@ -17,8 +18,8 @@ export function SiteFooter() {
             A non-commercial fan page.
           </p>
         </div>
-        <a href="mailto:zhxiao@google.com" className="hover:text-accent-strong">
-          zhxiao [at] google [dot] com
+        <a href={`mailto:${email}`} className="hover:text-accent-strong">
+          {email.replace("@", " [at] ").replaceAll(".", " [dot] ")}
         </a>
       </footer>
     </>

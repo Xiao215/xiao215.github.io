@@ -15,6 +15,11 @@ type Pose = {
   rig: string;
   skin?: string;
   hide?: string[];
+  /**
+   * Slots blanked when drawn. Unlike `hide`, they still count toward the
+   * frame, so the figure keeps its size.
+   */
+  mute?: string[];
   idle: Tracks;
   hover?: Tracks;
   tap?: Tracks;
@@ -59,6 +64,7 @@ function Figure({
       rig={pose.rig}
       skin={pose.skin}
       hide={pose.hide}
+      mute={pose.mute}
       tracks={tracks}
       poses={poses}
       align={pose.align}
@@ -163,20 +169,25 @@ export function FooterParty() {
         {DRAGONS.map(([rig, wake, label]) => (
           <Figure
             key={rig}
-            className="fig-dragon"
+            className={rig === "p6_youjilong" ? "fig-dragon fig-dragon-sea" : "fig-dragon"}
             label={label}
             pose={{
               rig: `/hoyo/dragons/rigs/${rig}`,
               idle: ["a"],
               tap: [wake],
               tapMs: 4200,
+              mute: ["装饰点"],
             }}
           />
         ))}
       </div>
       <Figure
         className="fig-wave"
-        pose={{ rig: "/hoyo/dragons/rigs/p6_ying", idle: ["animation"] }}
+        pose={{
+          rig: "/hoyo/dragons/rigs/p6_ying",
+          idle: ["animation"],
+          mute: ["y_lizi"],
+        }}
       />
     </div>
   );

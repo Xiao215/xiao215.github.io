@@ -328,19 +328,6 @@
 :where(.bk) .sb.shake .body {
   animation: shake 0.45s;
 }
-:where(.bk) .sb.ret .body {
-  animation: ret 0.7s cubic-bezier(0.2, 0.9, 0.25, 1.1) both;
-}
-@keyframes ret {
-  from {
-    transform: translateY(-60px) scale(1.12);
-    opacity: 0;
-  }
-  to {
-    transform: none;
-    opacity: 1;
-  }
-}
 @keyframes shake {
   20% {
     transform: translateX(-9px) rotate(-1.5deg);
@@ -1099,16 +1086,6 @@
   padding-top: 1.4cqw;
   font: italic 2.4cqw var(--serif);
 }
-:where(.bk) .holes {
-  display: none;
-  position: absolute;
-  left: 3.4cqw;
-  top: 6cqw;
-  width: 2.6cqw;
-  height: 38cqw;
-  background: radial-gradient(circle, #0000 38%, #b8b8c0 42%, #0000 52%) center top / 100% 4.6cqw repeat-y;
-  z-index: 3;
-}
 :where(.bk) .toc {
   position: absolute;
   left: 10cqw;
@@ -1188,7 +1165,6 @@
   border-radius: 50%;
   box-shadow: 0 0 0 0.6cqw #fff, 0 0 0 0.9cqw #d6c093;
 }
-:where(.bk) .sticker,
 :where(.bk) .deco-stars {
   position: absolute;
   height: auto;

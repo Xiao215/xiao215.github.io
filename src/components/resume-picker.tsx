@@ -61,7 +61,6 @@ export function ResumePicker() {
           key={selectedResume.slug}
           src={selectedResume.href}
           className="relative block min-h-[720px] w-full rounded-sm bg-white"
-          allow="autoplay"
           title={`${selectedResume.name} resume`}
         />
       </div>

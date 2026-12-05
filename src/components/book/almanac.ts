@@ -132,8 +132,13 @@ export function mountAlmanac(root: HTMLElement) {
         im.decode().catch(() => {});
       });
     };
-    if (typeof requestIdleCallback === "function") requestIdleCallback(warm, { timeout: 1500 });
-    else setTimeout(warm, 600);
+    if (typeof requestIdleCallback === "function") {
+      const id = requestIdleCallback(warm, { timeout: 1500 });
+      cleanups.push(() => cancelIdleCallback(id));
+    } else {
+      const id = window.setTimeout(warm, 600);
+      cleanups.push(() => clearTimeout(id));
+    }
     if (location.hash === "#shelf") goShelf(true);
   });
 
@@ -184,14 +189,18 @@ export function mountAlmanac(root: HTMLElement) {
     rack.style.setProperty("--pad", `${(rw - 389) / 2}px`);
     fadeButtons();
   }
+  /** Set a style only when it changes: this runs every frame. */
+  function setStyle(el: HTMLElement, prop: "opacity" | "pointerEvents", value: string) {
+    if (el.style[prop] !== value) el.style[prop] = value;
+  }
   function fadeButtons() {
     if (!room) return;
     const b = room.buttons;
-    ticket.style.opacity = String(b.home);
-    ticket.style.pointerEvents = b.home > 0.5 && view === "home" ? "auto" : "none";
+    setStyle(ticket, "opacity", String(b.home));
+    setStyle(ticket, "pointerEvents", b.home > 0.5 && view === "home" ? "auto" : "none");
     const held = root.classList.contains("panning") || root.classList.contains("closing");
-    cont.style.opacity = String(held ? 0 : b.room);
-    cont.style.pointerEvents = b.room > 0.5 && view === "shelf" ? "auto" : "none";
+    setStyle(cont, "opacity", String(held ? 0 : b.room));
+    setStyle(cont, "pointerEvents", b.room > 0.5 && view === "shelf" ? "auto" : "none");
   }
 
   /* ---------------- the shelf ---------------- */
@@ -768,7 +777,11 @@ export function mountAlmanac(root: HTMLElement) {
       flown.remove();
       el.style.visibility = "";
       setBusy(false);
-      window.setTimeout(() => (toSpread > 1 ? jump(toSpread, 0.5) : go(1)), 160);
+      window.setTimeout(() => {
+        if (disposed) return;
+        if (toSpread > 1) jump(toSpread, 0.5);
+        else go(1);
+      }, 160);
     });
   }
 
@@ -937,6 +950,7 @@ export function mountAlmanac(root: HTMLElement) {
     cancelAnimationFrame(raf);
     clearTimeout(pend);
     clearTimeout(tt);
+    clearTimeout(settle);
     cleanups.forEach((f) => f());
     roomReady.then(() => (room as Room | null)?.dispose());
     root.innerHTML = "";

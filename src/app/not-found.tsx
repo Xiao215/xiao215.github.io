@@ -4,6 +4,7 @@ import { FileText, Home, Map } from "lucide-react";
 import { SiteNav } from "@/components/site-nav";
 import { TornPage } from "@/components/torn-page";
 import "./not-found.css";
+import { PageShell } from "@/components/page-shell";
 
 export const metadata: Metadata = {
   title: "Page not found",
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function NotFound() {
   return (
-    <main className="mx-auto flex min-h-screen w-[calc(100%_-_3rem)] max-w-6xl flex-col py-8 sm:w-[calc(100%_-_5rem)] lg:w-[calc(100%_-_6rem)]">
+    <PageShell>
       <SiteNav />
 
       <section className="grid min-w-0 flex-1 items-center gap-12 py-14 md:grid-cols-[0.95fr_1.05fr] md:py-20">
@@ -44,6 +45,6 @@ export default function NotFound() {
 
         <TornPage />
       </section>
-    </main>
+    </PageShell>
   );
 }
