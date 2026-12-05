@@ -208,7 +208,7 @@ a {
 }
 
 @media (min-width: 768px) {
-  /* Standing on the divider, so a tap has her pop up from behind it. */
+  /* Standing on the divider. */
   .fig-guide {
     position: absolute;
     right: 1.5rem;

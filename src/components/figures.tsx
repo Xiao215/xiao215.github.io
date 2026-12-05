@@ -193,19 +193,15 @@ export function ResumeHuTao() {
   );
 }
 
-/** Travel: Paimon by the title, the guide for the page. Tap and she pops in again. */
+/**
+ * Travel: Paimon by the title with her map, the guide for the page. The rig's
+ * other moves enter and leave from below, so she only reads.
+ */
 export function TravelPaimon() {
   return (
     <Figure
       className="fig-guide"
-      label="Paimon"
-      pose={{
-        rig: `${F}paimon_guide`,
-        idle: ["2_loop"],
-        tap: ["1_in>2_loop"],
-        tapMs: 2600,
-        fitIdleOnly: true,
-      }}
+      pose={{ rig: `${F}paimon_guide`, idle: ["2_loop"] }}
     />
   );
 }
