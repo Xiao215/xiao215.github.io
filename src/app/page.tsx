@@ -1,27 +1,32 @@
 import Image from "next/image";
+import Link from "next/link";
+import { BookOpen } from "lucide-react";
 import { ContactButtons } from "@/components/contact-buttons";
 import { ExperienceList } from "@/components/experience-list";
 import { FloatingPaimon } from "@/components/floating-paimon";
 import { ProjectsSection } from "@/components/projects-section";
 import { ResearchSection } from "@/components/research-section";
+import { SectionHeading } from "@/components/section-heading";
 import { SiteNav } from "@/components/site-nav";
+import "./home.css";
 
 export default function Home() {
   return (
-    <main className="mx-auto flex min-h-screen w-[calc(100%_-_3rem)] max-w-6xl flex-col py-8 sm:w-[calc(100%_-_5rem)] lg:w-[calc(100%_-_6rem)]">
+    <main
+      className="home mx-auto flex min-h-screen w-[calc(100%_-_3rem)] max-w-6xl flex-col py-8 sm:w-[calc(100%_-_5rem)] lg:w-[calc(100%_-_6rem)]"
+    >
       <SiteNav />
 
       <section
         id="top"
-        className="grid flex-1 items-center gap-10 py-16 md:grid-cols-[1.1fr_0.9fr] md:py-24"
+        className="grid flex-1 items-center gap-12 py-16 md:grid-cols-[1.1fr_0.9fr] md:py-24"
       >
         <div>
-          <p className="mb-5 font-mono text-sm uppercase text-accent-strong">
+          <p className="tp-eyebrow">
+            <i aria-hidden="true" />
             2^127-1
           </p>
-          <h1 className="text-4xl font-semibold leading-tight text-foreground sm:text-5xl">
-            Xiao Zhang
-          </h1>
+          <h1 className="tp-title">Xiao Zhang</h1>
           <div className="mt-6 max-w-2xl space-y-4 text-lg leading-8 text-muted">
             <p>
               I am a software engineer at Google Cloud and a research
@@ -50,32 +55,29 @@ export default function Home() {
         </div>
 
         <div className="justify-self-center md:justify-self-end">
-          <div className="relative">
+          <figure className="hm-polaroid">
+            <Image
+              src="/book/ui/clip.webp"
+              alt=""
+              width={57}
+              height={81}
+              className="hm-clip"
+            />
             <Image
               src="/assets/photos/pfp.webp"
               alt="Portrait of Xiao Zhang"
               width={420}
               height={420}
               priority
-              className="aspect-square w-72 rounded-md border border-accent/35 object-cover shadow-[0_24px_90px_rgba(24,24,72,0.42)] sm:w-96"
+              className="aspect-square w-64 object-cover sm:w-80"
             />
             <FloatingPaimon />
-          </div>
+          </figure>
         </div>
       </section>
 
-      <section
-        id="work"
-        className="grid gap-8 border-t border-line/70 py-14 md:grid-cols-[0.8fr_1.2fr]"
-      >
-        <div>
-          <h2 className="text-2xl font-semibold text-accent-strong">
-            Experience
-          </h2>
-          <p className="mt-3 max-w-sm leading-7 text-muted">
-            My career journey.
-          </p>
-        </div>
+      <section id="work" className="hm-sec">
+        <SectionHeading n="01" title="Experience" note="My career journey." />
         <ExperienceList />
       </section>
 
@@ -83,9 +85,32 @@ export default function Home() {
 
       <ProjectsSection />
 
+      <section id="book" className="hm-sec">
+        <SectionHeading
+          n="04"
+          title="Little Things"
+          note="A book for every year."
+        />
+        <Link href="/book/" className="hm-shelf">
+          <span className="hm-mini" aria-hidden="true">
+            <Image
+              src="/book/photos/placeholder-square.webp"
+              alt=""
+              width={600}
+              height={600}
+            />
+            <b>2026</b>
+          </span>
+          <span className="tp-btn lg">
+            <BookOpen className="size-5" aria-hidden="true" strokeWidth={2} />
+            <span>Open the bookshelf</span>
+          </span>
+        </Link>
+      </section>
+
       <footer
         id="contact"
-        className="flex flex-col gap-4 border-t border-line/70 py-8 text-sm text-muted sm:flex-row sm:items-center sm:justify-between"
+        className="hm-foot flex flex-col gap-4 py-8 text-sm text-muted sm:flex-row sm:items-center sm:justify-between"
       >
         <p>&copy; 2026 Xiao Zhang</p>
         <a

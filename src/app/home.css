@@ -1,0 +1,288 @@
+/* The home page wearing a few of the book's parts (serif headings, diamonds,
+   the ornate rule, a polaroid, a torn card) in the site's own colours. */
+.home {
+  --serif: var(--font-display-serif);
+}
+
+/* The portrait as a clipped polaroid. */
+.hm-polaroid {
+  position: relative;
+  padding: 12px 12px 44px;
+  background: #efe8f3;
+  transform: rotate(2.5deg);
+  box-shadow: 0 30px 80px #10122a99;
+}
+.hm-clip {
+  position: absolute;
+  top: -26px;
+  right: 30px;
+  width: 30px;
+  height: auto;
+  z-index: 4;
+  filter: drop-shadow(0 3px 3px #0005);
+}
+.hm-polaroid .floating-paimon {
+  transform: rotate(-2.5deg);
+}
+
+/* Sections: the ornate rule across both columns, then the heading. */
+.hm-sec > .tp-rule {
+  grid-column: 1 / -1;
+}
+.hm-sec {
+  display: grid;
+  gap: 2rem;
+  padding: 0 0 3.5rem;
+}
+@media (min-width: 1024px) {
+  .hm-sec {
+    grid-template-columns: 0.8fr 1.2fr;
+  }
+}
+/* Experience: diamonds on a thread, dates as pills. */
+.hm-timeline {
+  position: relative;
+  display: grid;
+  gap: 0.25rem;
+}
+.hm-timeline::before {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 0.9rem;
+  bottom: 0.9rem;
+  width: 1px;
+  background: linear-gradient(#a9a9ef99, #a9a9ef22);
+}
+.hm-timeline li {
+  display: grid;
+  grid-template-columns: 1.1rem 1fr auto;
+  gap: 1.1rem;
+  align-items: center;
+  padding: 0.85rem 0;
+  border-bottom: 1px dashed #5c526f88;
+}
+.hm-node {
+  position: relative;
+  z-index: 1;
+  width: 11px;
+  height: 11px;
+  margin-left: 2px;
+  transform: rotate(45deg);
+  background: #282c34;
+  border: 1px solid var(--accent);
+}
+.hm-node.on {
+  background: var(--accent-strong);
+  border-color: #ffe3f3;
+  box-shadow: 0 0 0 4px #f1a5d822, 0 0 12px #f1a5d888;
+}
+.hm-timeline h3 {
+  font: 700 1.1rem/1.3 var(--serif);
+  color: var(--foreground);
+}
+.hm-timeline p {
+  margin-top: 0.15rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+/* Research: the site's card, framed like a page. */
+.hm-paper {
+  position: relative;
+  padding: 2rem 2.2rem 2.4rem;
+  border-radius: 6px;
+  background: #313643bf;
+  box-shadow: 0 0 0 1px #5c526fb3, 0 12px 34px #1818482e;
+}
+.hm-paper::before {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  border: 1px solid #a9a9ef2e;
+  border-radius: 3px;
+  pointer-events: none;
+}
+.hm-paper-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 0.8rem;
+  font: 600 0.68rem/1.3 var(--font-mono);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.hm-paper-top i {
+  flex: 1;
+  min-width: 2rem;
+  height: 1px;
+  background: #a9a9ef44;
+}
+.hm-paper h3 {
+  margin-top: 1.1rem;
+  font: 700 1.35rem/1.4 var(--serif);
+  color: var(--foreground);
+}
+.hm-paper p {
+  margin-top: 0.8rem;
+  line-height: 1.75;
+  color: #f6edf7e6;
+}
+.hm-paper .hm-authors {
+  font: italic 0.92rem/1.6 var(--serif);
+  color: var(--muted);
+}
+.hm-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+.hm-tags span {
+  padding: 0.25rem 0.7rem;
+  border: 1px solid #5c526f;
+  border-radius: 999px;
+  background: #232733b3;
+  font-size: 0.82rem;
+  color: #f6edf7d9;
+}
+.hm-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.3rem;
+}
+
+/* Projects: the card torn along its top, the screenshot taped on. It lays
+   out by its own width, so the shot stacks above the words when narrow. */
+.hm-torn {
+  position: relative;
+  container-type: inline-size;
+}
+.hm-torn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 0 0 6px 6px;
+  background: #313643bf;
+  clip-path: var(--tear);
+}
+.hm-torn-body {
+  position: relative;
+  display: grid;
+  gap: 1.8rem;
+  padding: 2.4rem 2rem 2rem;
+}
+.hm-shot {
+  position: relative;
+  justify-self: center;
+  width: min(100%, 22rem);
+  align-self: start;
+  padding: 6px;
+  background: #efe8f3;
+  transform: rotate(-2deg);
+  box-shadow: 0 12px 26px #0006;
+  transition: transform 0.3s;
+}
+@container (min-width: 40rem) {
+  .hm-torn-body {
+    grid-template-columns: 14rem 1fr;
+  }
+  .hm-shot {
+    width: 100%;
+  }
+}
+.hm-shot:hover {
+  transform: rotate(0deg) scale(1.02);
+}
+.hm-shot .tape {
+  position: absolute;
+  top: -9px;
+  width: 54px;
+  height: 18px;
+  background: #f1a5d870;
+  box-shadow: 0 1px 2px #0003;
+  z-index: 1;
+}
+.hm-shot .tape.l {
+  left: -12px;
+  transform: rotate(-32deg);
+}
+.hm-shot .tape.r {
+  right: -12px;
+  transform: rotate(30deg);
+}
+.hm-torn h3 {
+  font: 700 1.5rem/1.2 var(--serif);
+  color: var(--foreground);
+}
+.hm-tagline {
+  margin-top: 0.35rem;
+  font: italic 0.95rem/1.5 var(--serif);
+  color: var(--accent-strong);
+}
+.hm-sum {
+  margin-top: 0.7rem;
+  font-size: 0.93rem;
+  line-height: 1.7;
+  color: #f6edf7d9;
+}
+
+/* The way into the book. */
+.hm-shelf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2rem;
+}
+.hm-mini {
+  position: relative;
+  display: block;
+  width: 7.5rem;
+  aspect-ratio: 389 / 560;
+  padding: 0.7rem;
+  background: linear-gradient(#5a7ab4, #3f5d95);
+  border-radius: 2px 6px 6px 2px;
+  box-shadow: inset 5px 0 0 #0002, 0 16px 34px #10122aaa;
+  transform: rotate(-4deg);
+  transition: transform 0.35s;
+}
+.hm-mini::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px solid #e2d6ec88;
+  border-radius: 2px 4px 4px 2px;
+}
+.hm-mini img {
+  display: block;
+  width: 70%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border: 3px solid #f6edf7;
+}
+.hm-mini b {
+  position: absolute;
+  right: 0.7rem;
+  bottom: 1.3rem;
+  font: 700 1.5rem/1 var(--serif);
+  color: #fff;
+}
+.hm-shelf:hover .hm-mini,
+.hm-shelf:focus-visible .hm-mini {
+  transform: rotate(0deg) translateY(-4px);
+}
+.hm-shelf:hover .tp-btn,
+.hm-shelf:focus-visible .tp-btn {
+  background: var(--surface);
+  color: var(--accent-strong);
+  box-shadow:
+    inset 0 0 0 1px var(--accent-strong),
+    0 10px 30px #1818482e;
+}
+
+.hm-foot {
+  border-top: 1px solid transparent;
+  border-image: linear-gradient(90deg, transparent, #a9a9ef55, transparent) 1;
+}

@@ -1,7 +1,16 @@
 import type { Metadata, Viewport } from "next";
+import { Libre_Baskerville } from "next/font/google";
 import { HoyoBackdrop } from "@/components/hoyo-backdrop";
 import { SiteSlimeCompanion } from "@/components/slime-companion";
 import "./globals.css";
+
+// The book's serif, used site-wide for titles and section headings only.
+const displaySerif = Libre_Baskerville({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-display",
+});
 
 export const siteUrl = "https://xiao215.github.io";
 const siteName = "Xiao's Tea Pot";
@@ -51,7 +60,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="h-full antialiased">
+    <html
+      lang="en"
+      className={`${displaySerif.variable} h-full antialiased`}
+    >
       <body className="min-h-full">
         <HoyoBackdrop />
         <div className="relative z-10">{children}</div>

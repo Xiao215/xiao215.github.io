@@ -3,12 +3,13 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
+import { Waypoint } from "./waypoint";
 
 const navLinks = [
   { label: "Home", href: "/" },
   { label: "Resume", href: "/resume" },
   { label: "Travel", href: "/travel" },
-  { label: "Sport", href: "/sport" },
+  { label: "Book", href: "/book" },
 ];
 
 export function SiteNav() {
@@ -16,7 +17,7 @@ export function SiteNav() {
 
   return (
     <nav className="sticky top-4 z-40 rounded-md border border-line/60 bg-surface-soft/72 px-4 py-3 text-sm shadow-[0_18px_60px_rgba(24,24,72,0.18)] backdrop-blur-xl">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-7 sm:flex-row sm:items-center sm:justify-between">
         <Link
           href="/"
           className="group flex w-fit items-center gap-2 font-semibold text-foreground"
@@ -35,7 +36,7 @@ export function SiteNav() {
           </span>
         </Link>
 
-        <div className="flex items-center gap-1 text-muted">
+        <div className="-mx-2 flex flex-wrap items-center gap-x-0.5 gap-y-3 text-muted sm:mx-0 sm:gap-1">
           {navLinks.map((link) => {
             const active =
               link.href === "/"
@@ -47,18 +48,19 @@ export function SiteNav() {
                 key={link.href}
                 href={link.href}
                 aria-current={active ? "page" : undefined}
-                className={`group relative rounded px-3 py-2 transition duration-300 ${
+                className={`group relative rounded px-2.5 py-2 transition sm:px-3 duration-300 ${
                   active
                     ? "text-foreground"
                     : "hover:-translate-y-0.5 hover:text-foreground"
                 }`}
               >
                 <span>{link.label}</span>
-                <span
-                  className={`absolute inset-x-3 bottom-1 h-px origin-left bg-accent-strong transition-transform duration-300 ${
-                    active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
-                  }`}
-                />
+                {active ? (
+                  // A teleport waypoint stands over the page you are on.
+                  <Waypoint />
+                ) : (
+                  <span className="absolute inset-x-2.5 bottom-1 h-px sm:inset-x-3 origin-left scale-x-0 bg-accent-strong transition-transform duration-300 group-hover:scale-x-100" />
+                )}
                 <span
                   className={`absolute inset-0 -z-10 rounded bg-surface/0 transition duration-300 ${
                     active

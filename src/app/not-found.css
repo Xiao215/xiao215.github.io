@@ -1,0 +1,117 @@
+/* 404: the page torn out of the book, on the travel permit's paper, with
+   Paimon peeking up through the hole. nf- prefix. */
+
+.nf-paper {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  min-width: 0;
+  padding: 1.6rem 1.6rem 1.8rem;
+  border-radius: 6px;
+  background:
+    radial-gradient(circle at 85% 90%, #d8c9b0, transparent 45%),
+    #ece5d8;
+  color: #3b4255;
+  box-shadow: 0 18px 44px rgba(10, 10, 32, 0.45);
+  transform: rotate(-1.2deg);
+}
+
+/* The inner hairline, as on the permit. */
+.nf-paper::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 1px solid #d3c6ae;
+  border-radius: 3px;
+  pointer-events: none;
+}
+
+.nf-paper-kicker {
+  font: 600 0.62rem var(--font-mono);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #8a7a68;
+}
+
+.nf-hole {
+  position: relative;
+  display: block;
+  width: min(100%, 17rem);
+  aspect-ratio: 200 / 150;
+  cursor: pointer;
+}
+
+/* The torn rim: a slightly darker ragged edge just outside the hole. */
+.nf-hole-edge {
+  position: absolute;
+  inset: -4%;
+  width: 108%;
+  height: 108%;
+  fill: #d3c6ae;
+  filter: drop-shadow(0 2px 0 #b3a58e);
+}
+
+.nf-hole-sky {
+  display: block;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  clip-path: polygon(9% 47%, 15% 25%, 26% 20%, 32% 9%, 46% 13%, 55% 5%, 67% 15%, 80% 12%, 86% 27%, 94% 35%, 91% 53%, 97% 68%, 86% 80%, 75% 91%, 61% 85%, 49% 95%, 36% 87%, 23% 91%, 15% 75%, 5% 65%);
+  background:
+    radial-gradient(#fff 1px, transparent 1.5px) 0 0 / 23px 27px,
+    radial-gradient(circle at 50% 120%, #f1a5d855, transparent 60%),
+    linear-gradient(#1c1f2b, #3a3550);
+}
+
+.nf-peek {
+  position: absolute;
+  left: 50%;
+  bottom: -26%;
+  width: 46%;
+  transform: translateX(-50%);
+  transition: bottom 0.45s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.nf-peek .confused-paimon {
+  width: 100%;
+}
+
+/* Point at the page (or tap it on a phone) and she comes up for a look. */
+.nf-paper:hover .nf-peek,
+.nf-paper.talking .nf-peek {
+  bottom: -8%;
+}
+
+/* Tapped, she pops up a little higher to talk. */
+.nf-paper.talking .nf-peek {
+  bottom: -2%;
+}
+
+.nf-paper-note {
+  font: italic 1rem var(--font-display-serif);
+  text-align: center;
+  animation: nf-note 0.35s both;
+}
+
+.nf-paper-note b {
+  font-style: normal;
+  color: #c45a91;
+}
+
+@keyframes nf-note {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nf-peek {
+    transition: none;
+  }
+
+  .nf-paper-note {
+    animation: none;
+  }
+}

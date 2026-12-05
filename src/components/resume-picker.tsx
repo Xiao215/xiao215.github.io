@@ -3,6 +3,12 @@
 import { useState } from "react";
 import { ExternalLink } from "lucide-react";
 import { resumes } from "@/lib/site-data";
+import { Emblem, FrameCorner } from "@/components/teyvat-art";
+
+const BLURB: Record<string, string> = {
+  software: "For engineering roles",
+  "machine-learning": "For research roles",
+};
 
 export function ResumePicker() {
   const [selectedSlug, setSelectedSlug] = useState(resumes[0].slug);
@@ -11,12 +17,10 @@ export function ResumePicker() {
 
   return (
     <>
-      <div className="mb-5 flex flex-wrap items-center gap-3">
-        <div
-          role="tablist"
-          aria-label="Resume version"
-          className="inline-flex rounded-md border border-line/70 bg-surface-soft p-1"
-        >
+      {/* The versions as emblem cards: a cog for software, an orbiting star
+          for machine learning. */}
+      <div className="mb-8 flex flex-wrap items-end gap-4">
+        <div role="tablist" aria-label="Resume version" className="flex flex-wrap gap-3">
           {resumes.map((resume) => {
             const active = resume.slug === selectedSlug;
 
@@ -27,13 +31,15 @@ export function ResumePicker() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setSelectedSlug(resume.slug)}
-                className={`cursor-pointer rounded px-4 py-2 text-sm font-medium transition ${
-                  active
-                    ? "bg-accent-strong text-background"
-                    : "text-muted hover:text-foreground"
-                }`}
+                className={`rs-pick${active ? " on" : ""}`}
               >
-                {resume.name}
+                <Emblem
+                  kind={resume.slug === "software" ? "software" : "ml"}
+                  lit={active}
+                  className="rs-pick-art"
+                />
+                <span className="rs-pick-name">{resume.name}</span>
+                <span className="rs-pick-sub">{BLURB[resume.slug]}</span>
               </button>
             );
           })}
@@ -42,18 +48,23 @@ export function ResumePicker() {
           href={selectedResume.viewHref}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 rounded-md border border-accent/40 px-4 py-2 text-sm font-medium text-foreground transition hover:border-accent-strong hover:text-accent-strong"
+          className="tp-btn"
         >
           <ExternalLink className="size-4" aria-hidden="true" />
           Open in new tab
         </a>
       </div>
 
-      <div className="overflow-hidden rounded-md border border-accent/30 bg-surface-soft p-2 shadow-[0_24px_90px_rgba(24,24,72,0.42)]">
+      {/* The PDF in an ornate frame. */}
+      <div className="rs-frame">
+        <FrameCorner className="rs-corner tl" />
+        <FrameCorner className="rs-corner tr" />
+        <FrameCorner className="rs-corner bl" />
+        <FrameCorner className="rs-corner br" />
         <iframe
           key={selectedResume.slug}
           src={selectedResume.href}
-          className="min-h-[720px] w-full rounded-sm bg-white"
+          className="relative block min-h-[720px] w-full rounded-sm bg-white"
           allow="autoplay"
           title={`${selectedResume.name} resume`}
         />

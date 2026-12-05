@@ -11,6 +11,8 @@
   --accent-strong: #f1a5d8;
   --accent-pink: #d890c0;
   --accent-warm: #f0d8c0;
+  /* The book's serif, loaded in layout.tsx, for titles and headings. */
+  --font-display-serif: var(--font-display), Georgia, serif;
 }
 
 @theme inline {
@@ -866,8 +868,8 @@ a {
      the player bar drifts hundreds of pixels below the globe. */
   align-self: start;
   overflow: hidden;
-  border: 1px solid rgba(92, 82, 111, 0.55);
-  border-radius: 10px;
+  border: 1px solid rgba(92, 82, 111, 0.7);
+  border-radius: 6px;
   background:
     radial-gradient(circle at 70% 0%, rgba(169, 169, 239, 0.1), transparent 60%),
     rgba(35, 39, 51, 0.6);
@@ -890,169 +892,50 @@ a {
   height: 560px;
 }
 
-.globe-tools {
-  display: flex;
-  gap: 6px;
-  pointer-events: auto;
-}
-
-.globe-ghost {
-  padding: 7px 11px;
-  border: 1px solid rgba(92, 82, 111, 0.6);
-  border-radius: 7px;
-  background: rgba(22, 24, 34, 0.72);
-  color: var(--muted);
-  font-size: 12px;
-  cursor: pointer;
-  backdrop-filter: blur(8px);
-  transition: 140ms;
-}
-
-.globe-ghost:hover {
-  color: var(--foreground);
-  border-color: rgba(169, 169, 239, 0.7);
-}
-
-.globe-ghost[aria-pressed="true"] {
-  color: var(--foreground);
-  border-color: rgba(241, 165, 216, 0.5);
-  background: rgba(241, 165, 216, 0.14);
-}
-
-/* Lets the chapter row scroll instead of shoving the buttons off the card. */
-.globe-card__bar > div:first-child {
-  min-width: 0;
-}
-
-.globe-chapters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 3px;
-  margin-top: 10px;
-  padding: 4px;
-  border: 1px solid rgba(92, 82, 111, 0.5);
-  border-radius: 8px;
-  background: rgba(22, 24, 34, 0.74);
-  backdrop-filter: blur(8px);
-  pointer-events: auto;
-}
-
-.globe-chapters button {
-  display: flex;
-  align-items: baseline;
-  gap: 5px;
-  padding: 6px 10px;
-  border-radius: 6px;
-  color: var(--muted);
-  font-size: 12px;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.globe-chapters button small {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  opacity: 0.55;
-}
-
-.globe-chapters button:hover {
-  color: var(--foreground);
-}
-
-.globe-chapters button[aria-current="true"] {
-  background: rgba(169, 169, 239, 0.2);
-  color: var(--foreground);
-}
-
-.globe-player {
-  position: absolute;
-  inset: auto 14px 14px;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  padding: 8px;
-  border: 1px solid rgba(92, 82, 111, 0.55);
-  border-radius: 9px;
-  background: rgba(20, 22, 32, 0.78);
-  backdrop-filter: blur(12px);
-}
-
-.globe-player__play {
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 13px;
-  border-radius: 7px;
-  background: var(--accent-strong);
-  color: #181848;
-  font-size: 12.5px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.globe-player__trips {
-  display: flex;
-  gap: 6px;
-  min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.globe-player__trips::-webkit-scrollbar {
-  display: none;
-}
-
-.globe-player__trips button {
-  flex: 0 0 auto;
-  padding: 7px 11px;
-  border: 1px solid rgba(92, 82, 111, 0.55);
-  border-radius: 999px;
-  color: var(--muted);
-  font-size: 12px;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.globe-player__trips button:hover {
-  color: var(--foreground);
-}
-
-.globe-player__trips button[aria-current="true"] {
-  color: var(--foreground);
-  border-color: rgba(241, 165, 216, 0.6);
-  background: rgba(241, 165, 216, 0.14);
-}
-
-.globe-player__now {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--accent-warm);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* A paper ticket is the one warm, opaque thing on the page, so it reads as an
-   object you were handed rather than another panel. */
-.ticket {
+/* The travel permit: a paper pass from the Adventurers' Guild. It is the one
+   warm, opaque thing on the page, so it reads as an object you were handed
+   rather than another panel. */
+.permit {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 84px;
+  grid-template-columns: 40px minmax(0, 1fr) 76px;
   overflow: hidden;
-  border-radius: 10px;
-  background: #ece3d6;
-  color: #22202c;
+  border-radius: 8px;
+  background: #ece5d8;
+  color: #3b4255;
   box-shadow: 0 18px 44px rgba(10, 10, 32, 0.45);
 }
 
-.ticket__main {
+.permit__art {
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at 50% 40%, rgba(241, 165, 216, 0.4), transparent 65%),
+    linear-gradient(160deg, #3a3550, #5a4366);
+}
+
+.permit__pin {
+  width: 24px;
+  height: 33px;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.5));
+}
+
+.permit__main {
+  position: relative;
   min-width: 0;
   padding: 14px 15px 15px;
 }
 
-.ticket__brand {
+/* The inner hairline, as on the Guild's paper. */
+.permit__main::before {
+  content: "";
+  position: absolute;
+  inset: 5px 5px 5px 6px;
+  border: 1px solid #d3c6ae;
+  border-radius: 3px;
+  pointer-events: none;
+}
+
+.permit__brand {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -1062,119 +945,238 @@ a {
   font-size: 9px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #8a7f72;
+  color: #8a7a68;
 }
 
-.ticket__brand b {
+.permit__brand b {
   color: #b83a73;
   font-weight: 700;
 }
 
-.ticket--ground .ticket__brand b,
-.ticket--ground .ticket__glyph {
+.permit--ground .permit__brand b {
   color: #4b4b96;
 }
 
-.ticket__route {
+.permit__route {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, auto) minmax(18px, 1fr) minmax(0, auto);
   align-items: center;
   gap: 8px;
-  margin-top: 13px;
+  margin-top: 12px;
 }
 
-.ticket__route b {
+.permit__route b {
   display: block;
-  font-family: var(--font-mono);
-  font-size: 26px;
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: -0.01em;
+  font: 700 26px/1 var(--font-display-serif);
 }
 
-.ticket__route span {
+.permit__route span {
   display: block;
-  margin-top: 5px;
-  font-size: 11.5px;
-  color: #6d6458;
+  margin-top: 4px;
+  font: 700 12px var(--font-display-serif);
+  color: #6b6152;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.ticket__route > div:last-child {
+.permit__route > div:last-child {
   text-align: right;
 }
 
-.ticket__glyph {
-  font-size: 15px;
-  color: #b83a73;
+.permit__line {
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
-.ticket__meta {
+.permit__line i {
+  flex: 1;
+  border-top: 1.5px dashed #b3a58e;
+}
+
+.permit__line svg {
+  flex: none;
+  width: 12px;
+  fill: #c45a91;
+}
+
+.permit--ground .permit__line svg {
+  fill: #4b4b96;
+}
+
+.permit__meta {
   display: grid;
   /* Wraps to two rows in a narrow rail rather than letting the numbers collide. */
   grid-template-columns: repeat(auto-fit, minmax(68px, 1fr));
   gap: 11px 8px;
-  margin: 14px 0 0;
-  padding-top: 11px;
-  border-top: 1px dashed rgba(34, 32, 44, 0.25);
+  margin: 13px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid #d3c6ae;
 }
 
-.ticket__meta dt {
+.permit__meta dt {
   font-family: var(--font-mono);
   font-size: 8.5px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #8a7f72;
+  color: #8a7a68;
 }
 
-.ticket__meta dd {
+.permit__meta dd {
   margin: 3px 0 0;
-  font-family: var(--font-mono);
-  font-size: 12.5px;
+  font: 700 13px var(--font-display-serif);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-.ticket__stub {
+.permit__stub {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  padding: 14px 6px;
-  background: #ded1bf;
-  border-left: 2px dashed rgba(34, 32, 44, 0.32);
+  gap: 4px;
+  padding: 12px 6px;
+  background: #e2d9c8;
+  border-left: 2px dashed #c9b99d;
   font-family: var(--font-mono);
   text-align: center;
 }
 
-.ticket__stub small {
+.permit__stub small {
   font-size: 8.5px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #8a7f72;
+  color: #8a7a68;
 }
 
-.ticket__rank {
-  font-size: 21px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1;
+.permit__rank {
+  font: 700 21px/1 var(--font-display-serif);
 }
 
-.ticket__bars {
+.permit__seal {
+  width: 40px;
+  margin-top: 4px;
+  mix-blend-mode: multiply;
+  opacity: 0.9;
+  transform: rotate(-14deg);
+  animation: permit-stamp 0.45s 0.15s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+@keyframes permit-stamp {
+  from {
+    opacity: 0;
+    transform: scale(1.9) rotate(-34deg);
+  }
+}
+
+/* The place name over the globe, faded in and out on each arrival. */
+.globe-stage {
+  position: relative;
+}
+
+.area-banner {
+  position: absolute;
+  inset: auto 0 26px;
+  z-index: 1;
+  text-align: center;
+  color: #fff;
+  text-shadow:
+    0 2px 14px rgba(10, 10, 32, 0.9),
+    0 0 3px rgba(10, 10, 32, 0.6);
+  pointer-events: none;
+  animation: area-banner 3.6s ease both;
+}
+
+.area-banner__top {
+  font: 600 10px/1 var(--font-mono);
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: #ffe9c4;
+}
+
+.area-banner__row {
   display: flex;
-  align-items: flex-end;
-  gap: 2px;
-  height: 26px;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: 8px 0 6px;
 }
 
-.ticket__bars i {
-  display: block;
-  height: 100%;
-  background: #22202c;
+.area-banner__row b {
+  font: 700 clamp(26px, 4vw, 40px) / 1 var(--font-display-serif);
+  animation: area-banner-name 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.area-banner__row i {
+  position: relative;
+  width: clamp(28px, 8vw, 84px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #ffe9c4);
+  animation: area-banner-line 1s 0.3s both;
+}
+
+.area-banner__row i:last-child {
+  background: linear-gradient(-90deg, transparent, #ffe9c4);
+}
+
+.area-banner__row i::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
+  background: #ffe9c4;
+}
+
+.area-banner__row i:last-child::after {
+  right: auto;
+  left: -3px;
+}
+
+.area-banner__sub {
+  font: italic 14px var(--font-display-serif);
+  color: rgba(246, 237, 247, 0.85);
+}
+
+@keyframes area-banner {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  14%,
+  72% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes area-banner-name {
+  from {
+    letter-spacing: 0.3em;
+    filter: blur(5px);
+  }
+}
+
+@keyframes area-banner-line {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .area-banner {
+    display: none;
+  }
+
+  .permit__seal {
+    animation: none;
+  }
 }
 
 .travel-rail {
@@ -1185,10 +1187,21 @@ a {
 }
 
 .travel-card {
-  border: 1px solid rgba(92, 82, 111, 0.55);
-  border-radius: 10px;
-  background: rgba(35, 39, 51, 0.58);
-  padding: 16px;
+  position: relative;
+  border-radius: 6px;
+  background: rgba(49, 54, 67, 0.75);
+  box-shadow: 0 0 0 1px rgba(92, 82, 111, 0.7), 0 12px 34px rgba(24, 24, 72, 0.18);
+  padding: 18px;
+}
+
+/* The same inner hairline frame as the home page's cards. */
+.travel-card::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1px solid rgba(169, 169, 239, 0.16);
+  border-radius: 3px;
+  pointer-events: none;
 }
 
 .travel-meta {
@@ -1363,6 +1376,199 @@ a {
   color: var(--foreground);
 }
 
+/* Exploration progress, as the map shows it for each region: countries seen
+   out of the continent's total. */
+.explore {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+@media (min-width: 760px) {
+  .explore {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+}
+
+.explore__tabs {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+
+.explore__tabs > p {
+  margin: 4px 0 6px 2px;
+}
+
+.explore__tabs button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  color: var(--muted);
+  font: 700 15px var(--font-display-serif);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px transparent;
+  transition:
+    box-shadow 0.2s,
+    background 0.2s,
+    color 0.2s;
+}
+
+.explore__tabs button:hover {
+  box-shadow: inset 0 0 0 1px rgba(92, 82, 111, 0.9);
+}
+
+.explore__tabs button[aria-selected="true"] {
+  color: var(--foreground);
+  background: linear-gradient(90deg, rgba(241, 165, 216, 0.16), transparent);
+  box-shadow: inset 2px 0 0 var(--accent-strong);
+}
+
+.explore__tabs small {
+  display: block;
+  font: 11px var(--font-mono);
+  color: var(--accent);
+}
+
+@media (max-width: 759px) {
+  .explore__tabs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .explore__tabs > p {
+    grid-column: 1 / -1;
+  }
+
+  .explore__tabs button {
+    flex-direction: column;
+    gap: 6px;
+    font-size: 13px;
+    text-align: center;
+  }
+
+  .explore__tabs button[aria-selected="true"] {
+    background: linear-gradient(0deg, rgba(241, 165, 216, 0.16), transparent);
+    box-shadow: inset 0 -2px 0 var(--accent-strong);
+  }
+}
+
+.explore__emblem {
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+
+.explore__panel {
+  padding: 18px 20px;
+  border-radius: 6px;
+  background: rgba(49, 54, 67, 0.6);
+  box-shadow: inset 0 0 0 1px rgba(92, 82, 111, 0.7);
+}
+
+.explore__head {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(92, 82, 111, 0.7);
+}
+
+.explore__big {
+  flex: none;
+  width: 76px;
+  height: 76px;
+}
+
+.explore__label {
+  font: 600 10px var(--font-mono);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.explore__pct {
+  font: 700 40px/1 var(--font-display-serif);
+  color: #ffe9c4;
+}
+
+.explore__pct small {
+  margin-left: 2px;
+  font-size: 18px;
+}
+
+.explore__sub {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.explore__list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 7px 28px;
+  margin-top: 14px;
+}
+
+@media (min-width: 900px) {
+  .explore__list {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.explore__list li {
+  display: grid;
+  grid-template-columns: minmax(0, 7.5rem) 1fr 1.5rem;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--foreground);
+  animation: explore-rise 0.4s both;
+}
+
+.explore__list b {
+  text-align: right;
+  font: 600 12px var(--font-mono);
+  color: var(--muted);
+}
+
+.explore__bar {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.explore__bar i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #a9a9ef, #f1a5d8);
+  transform-origin: left;
+  animation: explore-grow 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes explore-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes explore-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .explore__list li,
+  .explore__bar i {
+    animation: none;
+  }
+}
+
 .travel-facts {
   display: flex;
   flex-wrap: wrap;
@@ -1374,9 +1580,9 @@ a {
   flex: 1 1 230px;
   margin: 0;
   padding: 11px 13px;
-  border: 1px solid rgba(92, 82, 111, 0.45);
-  border-radius: 9px;
-  background: rgba(35, 39, 51, 0.5);
+  border: 1px solid rgba(92, 82, 111, 0.6);
+  border-radius: 6px;
+  background: rgba(49, 54, 67, 0.6);
   color: var(--muted);
   font-size: 13px;
   line-height: 1.55;
@@ -1395,26 +1601,421 @@ a {
   }
 }
 
-@media (max-width: 560px) {
-  .globe-chapters {
-    flex-wrap: nowrap;
-    max-width: 100%;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
 
-  .globe-chapters button {
-    padding: 5px 8px;
-    font-size: 11px;
-  }
+/* ------------------------------------------------------------------ book */
 
-  .globe-ghost {
-    padding: 6px 9px;
-    font-size: 11px;
-  }
+/* The book's rooms fill the screen; the site's nav, petals and slime sit on
+   top of them so /book/ still feels like part of the tea pot. */
+.book-nav {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 35;
+  pointer-events: none;
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
 
-  .globe-tools {
-    flex-direction: column;
-    align-items: flex-end;
+.book-nav > div {
+  pointer-events: auto;
+}
+
+body[data-book-view] .sakura-layer {
+  z-index: 32;
+}
+
+body[data-book-view] .site-slime-companion {
+  left: auto;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  transform: scaleX(-1);
+}
+
+body[data-book-view="reader"] .book-nav,
+body[data-book-view="reader"] .sakura-layer,
+body[data-book-view="reader"] .site-slime-companion {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+body[data-book-view="reader"] .book-nav {
+  transform: translateY(-12px);
+}
+
+body[data-book-view="reader"] .book-nav > div {
+  pointer-events: none;
+}
+
+/* ---- Shared parts borrowed from the book: diamond eyebrow, serif title,
+   rounded-square buttons with pink icons, the ornate rule, numbered diamond
+   headings, pills and a framed card. ---- */
+.tp-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 1.2rem;
+  font: 600 0.8rem/1 var(--font-mono);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--accent-strong);
+}
+.tp-eyebrow i {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
+  background: var(--accent-strong);
+  box-shadow: 0 0 0 3px #f1a5d833;
+}
+.tp-eyebrow.sm {
+  margin-bottom: 0.6rem;
+  font-size: 0.7rem;
+}
+.tp-title {
+  font: 700 clamp(2.6rem, 6vw, 4rem) / 1.05 var(--font-display-serif);
+  color: var(--foreground);
+  letter-spacing: -0.01em;
+}
+
+/* Buttons: the site's rounded square, icon in pink. */
+.tp-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.75rem;
+  padding: 0 1rem;
+  border-radius: 6px;
+  background: #313643cc;
+  color: var(--foreground);
+  font-size: 0.875rem;
+  font-weight: 500;
+  box-shadow:
+    inset 0 0 0 1px #a9a9ef59,
+    0 10px 30px #1818482e;
+  cursor: pointer;
+  transition: background 0.25s, color 0.25s, box-shadow 0.25s, transform 0.25s;
+}
+.tp-btn svg {
+  flex: none;
+  color: var(--accent-strong);
+}
+.tp-btn:hover,
+.tp-btn:focus-visible {
+  background: var(--surface);
+  color: var(--accent-strong);
+  box-shadow:
+    inset 0 0 0 1px var(--accent-strong),
+    0 10px 30px #1818482e;
+}
+.tp-btn.sm {
+  height: 2.25rem;
+  padding: 0 0.85rem;
+}
+.tp-btn.lg {
+  height: 3rem;
+  padding: 0 1.25rem;
+  font-size: 0.95rem;
+}
+
+.tp-rule {
+  display: block;
+  height: 18px;
+  margin: 0 0 1.4rem;
+  background: url(/book/ui/rule.webp) center / 100% 100% no-repeat;
+  opacity: 0.55;
+}
+.tp-head {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 1rem;
+  align-items: center;
+  align-self: start;
+}
+.tp-dia {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+}
+.tp-dia::before {
+  content: "";
+  grid-area: 1 / 1;
+  width: 1.85rem;
+  height: 1.85rem;
+  transform: rotate(45deg);
+  background: #3a3550;
+  border: 1px solid #a9a9efaa;
+  box-shadow: 0 0 0 3px #282c34, 0 0 0 4px #a9a9ef44;
+}
+.tp-dia b {
+  grid-area: 1 / 1;
+  position: relative;
+  font: 700 0.72rem/1 var(--font-display-serif);
+  color: var(--foreground);
+}
+.tp-head h2 {
+  font: 700 1.9rem/1.1 var(--font-display-serif);
+  color: var(--foreground);
+}
+.tp-head p {
+  font: italic 0.95rem/1.4 var(--font-display-serif);
+  color: var(--muted);
+}
+
+.tp-pill {
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px #a9a9ef55;
+  color: var(--accent-strong);
+  font: 0.75rem var(--font-mono);
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.tp-card {
+  position: relative;
+  border-radius: 6px;
+  background: #313643bf;
+  box-shadow: 0 0 0 1px #5c526fb3, 0 12px 34px #1818482e;
+}
+.tp-card::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 1px solid #a9a9ef2e;
+  border-radius: 3px;
+  pointer-events: none;
+}
+.tp-lede {
+  margin-top: 1rem;
+  max-width: 42rem;
+  font-size: 1.125rem;
+  line-height: 2rem;
+  color: var(--muted);
+}
+.tp-eyebrow svg {
+  flex: none;
+}
+
+/* ---- Waypoint: the active nav link's marker, after Genshin's teleport
+   waypoint, in the site's lavender and pink. ---- */
+.wp {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.wp-float {
+  position: absolute;
+  left: 50%;
+  top: -23px;
+  width: 17px;
+  transform: translateX(-50%);
+  animation: wp-arrive 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+}
+.wp-float > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 0 3px rgba(241, 165, 216, 0.7))
+    drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
+  animation: wp-bob 3.2s ease-in-out 0.7s infinite;
+}
+.wp-ring {
+  position: absolute;
+  left: 50%;
+  bottom: 1px;
+  width: 78%;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(241, 165, 216, 0.9);
+  box-shadow:
+    0 0 6px rgba(241, 165, 216, 0.55),
+    inset 0 0 4px rgba(241, 165, 216, 0.45);
+  transform: translateX(-50%);
+  animation:
+    wp-ring-in 0.6s ease-out 0.15s both,
+    wp-pulse 2.6s ease-in-out 0.8s infinite;
+}
+.wp-ring::after {
+  content: "";
+  position: absolute;
+  inset: 1px 24%;
+  border-radius: 50%;
+  border: 1px solid rgba(169, 169, 239, 0.55);
+}
+.wp-mote {
+  position: absolute;
+  bottom: 4px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #ffd3ee;
+  box-shadow: 0 0 4px #f1a5d8;
+  opacity: 0;
+  animation: wp-mote 2.8s ease-out infinite;
+}
+.wp-mote.m1 {
+  left: 4%;
+  animation-delay: 0.9s;
+}
+.wp-mote.m2 {
+  left: 93%;
+  animation-delay: 1.9s;
+}
+.wp-mote.m3 {
+  left: 9%;
+  animation-delay: 2.6s;
+}
+@keyframes wp-arrive {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -10px) scale(0.4);
+    filter: brightness(2.2);
+  }
+  60% {
+    opacity: 1;
+    filter: brightness(1.4);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+    filter: none;
+  }
+}
+@keyframes wp-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+@keyframes wp-ring-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) scale(0.2);
+  }
+}
+@keyframes wp-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+@keyframes wp-mote {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-26px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wp *,
+  .wp-float > svg {
+    animation: none !important;
+  }
+  .wp-mote {
+    display: none;
+  }
+}
+
+/* ---- Resume: the versions as emblem cards, the PDF in an ornate frame. ---- */
+.rs-pick {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.2rem;
+  width: 10.5rem;
+  padding: 1rem 0.8rem 0.9rem;
+  border-radius: 6px;
+  background: #232733cc;
+  box-shadow: inset 0 0 0 1px #5c526f;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    box-shadow 0.25s,
+    transform 0.25s;
+}
+.rs-pick:hover {
+  transform: translateY(-2px);
+}
+.rs-pick.on {
+  background: linear-gradient(#3a2f45, #2a2d3c);
+  box-shadow:
+    inset 0 0 0 1px var(--accent-strong),
+    0 0 24px #f1a5d833;
+}
+.rs-pick-art {
+  width: 4.2rem;
+  height: 4.2rem;
+  margin-bottom: 0.4rem;
+}
+.rs-pick-name {
+  display: block;
+  font: 700 1rem/1.3 var(--font-display-serif);
+  color: var(--foreground);
+}
+.rs-pick-sub {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+@media (max-width: 400px) {
+  .rs-pick {
+    width: 9rem;
+  }
+}
+.rs-frame {
+  position: relative;
+  padding: 22px;
+  border-radius: 4px;
+  background: #2a2d3ccc;
+  box-shadow:
+    0 0 0 1px #5c526f,
+    0 18px 50px #10122a88;
+}
+.rs-corner {
+  position: absolute;
+  z-index: 1;
+  width: 64px;
+  height: 64px;
+  pointer-events: none;
+}
+.rs-corner.tl {
+  left: 4px;
+  top: 4px;
+}
+.rs-corner.tr {
+  right: 4px;
+  top: 4px;
+  transform: scaleX(-1);
+}
+.rs-corner.bl {
+  left: 4px;
+  bottom: 4px;
+  transform: scaleY(-1);
+}
+.rs-corner.br {
+  right: 4px;
+  bottom: 4px;
+  transform: scale(-1);
+}
+@media (max-width: 640px) {
+  .rs-frame {
+    padding: 14px;
+  }
+  .rs-corner {
+    width: 44px;
+    height: 44px;
   }
 }

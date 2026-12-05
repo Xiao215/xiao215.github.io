@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageHeader } from "@/components/page-header";
 import { SiteNav } from "@/components/site-nav";
 import { TravelExplorer } from "@/components/travel-explorer";
 
@@ -14,17 +15,11 @@ export default function TravelPage() {
       <SiteNav />
 
       <section className="py-12 sm:py-16">
-        <div className="mb-8 max-w-3xl">
-          <p className="font-mono text-sm uppercase text-accent-strong">
-            Travel map
-          </p>
-          <h1 className="mt-3 text-4xl font-semibold leading-tight text-foreground sm:text-5xl">
-            Places I have been.
-          </h1>
-          <p className="mt-4 text-lg leading-8 text-muted">
-            A small interactive map of cities and routes, not a full timeline.
-          </p>
-        </div>
+        <PageHeader
+          eyebrow="Travel map"
+          title="Places I have been."
+          lede="A small interactive map of cities and routes, not a full timeline."
+        />
 
         <TravelExplorer />
       </section>

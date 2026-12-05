@@ -2,6 +2,7 @@ import Image from "next/image";
 import { ExternalLink, FileText } from "lucide-react";
 import { FaAndroid, FaApple, FaGithub } from "react-icons/fa6";
 import { projects } from "@/lib/site-data";
+import { SectionHeading } from "./section-heading";
 
 const iconClassName = "size-4 shrink-0";
 
@@ -21,91 +22,94 @@ function LinkIcon({ icon }: { icon: string }) {
   );
 }
 
+// The card's top edge is torn like the book's paper. Seeded, so the server
+// and the browser draw the same edge.
+function tearEdge(seed: number) {
+  let s = seed;
+  const rnd = () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
+  let p = "0 100%,";
+  for (let x = 0; x < 100; x += 0.7 + rnd() * 0.7) {
+    const y = 4 + rnd() * 5 + (rnd() < 0.08 ? 4 : 0);
+    p += `${x.toFixed(2)}% ${y.toFixed(2)}px,`;
+  }
+  return `polygon(${p}100% 6px,100% 100%)`;
+}
+
 export function ProjectsSection() {
   return (
-    <section
-      id="projects"
-      className="grid gap-8 border-t border-line/70 py-14 md:grid-cols-[0.8fr_1.2fr]"
-    >
-      <div>
-        <h2 className="text-2xl font-semibold text-accent-strong">Projects</h2>
-        <p className="mt-3 max-w-sm leading-7 text-muted">
-          Things I build for myself, then keep using.
-        </p>
-      </div>
+    <section id="projects" className="hm-sec">
+      <SectionHeading
+        n="03"
+        title="Projects"
+        note="Things I build for myself, then keep using."
+      />
 
-      <div className="space-y-4">
-        {projects.map((project) => (
+      <div className="space-y-6">
+        {projects.map((project, i) => (
           <article
             key={project.slug}
-            className="grid gap-4 rounded-md border border-line/70 bg-surface/75 p-4 shadow-[0_12px_34px_rgba(24,24,72,0.18)] transition duration-300 hover:border-accent/50 sm:grid-cols-[12rem_1fr] sm:gap-5"
+            className="hm-torn"
+            style={{ ["--tear" as string]: tearEdge(7 + i * 13) }}
           >
-            <a
-              href={project.links[0].href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block self-start overflow-hidden rounded border border-line/70 bg-surface-soft transition duration-300 hover:border-accent-strong"
-            >
-              <Image
-                src={project.image.src}
-                alt={project.image.alt}
-                width={project.image.width}
-                height={project.image.height}
-                className="block h-auto w-full"
-              />
-            </a>
+            <div className="hm-torn-body">
+              <a
+                href={project.links[0].href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hm-shot"
+              >
+                <i className="tape l" aria-hidden="true" />
+                <i className="tape r" aria-hidden="true" />
+                <Image
+                  src={project.image.src}
+                  alt={project.image.alt}
+                  width={project.image.width}
+                  height={project.image.height}
+                  className="block h-auto w-full"
+                />
+              </a>
 
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded border border-accent-strong/50 bg-accent-strong px-2 py-0.5 text-xs font-semibold text-background">
-                  {project.status}
-                </span>
-                <span className="font-mono text-xs uppercase text-accent">
-                  {project.date}
-                </span>
-              </div>
+              <div className="min-w-0">
+                <p className="tp-eyebrow sm">
+                  <i aria-hidden="true" />
+                  {project.status} · {project.date}
+                </p>
+                <h3>{project.name}</h3>
+                <p className="hm-tagline">{project.tagline}</p>
+                <p className="hm-sum">{project.summary}</p>
 
-              <h3 className="mt-2 text-lg font-semibold text-foreground">
-                {project.name}
-              </h3>
-              <p className="mt-1 text-sm leading-6 text-muted">
-                {project.tagline}
-              </p>
-              <p className="mt-2 text-sm leading-6 text-foreground/85">
-                {project.summary}
-              </p>
-
-              <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
-                {project.links.map((link) =>
-                  link.icon === "phone" ? (
-                    <a
-                      key={link.href}
-                      href={link.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={link.label}
-                      title={link.label}
-                      className="inline-flex items-center gap-2 rounded border border-accent/40 px-3 py-1.5 text-foreground transition hover:border-accent-strong hover:text-accent-strong"
-                    >
-                      <FaApple className="size-4 shrink-0" aria-hidden="true" />
-                      <FaAndroid
-                        className="size-4 shrink-0"
-                        aria-hidden="true"
-                      />
-                    </a>
-                  ) : (
-                    <a
-                      key={link.href}
-                      href={link.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded border border-accent/40 px-3 py-1.5 text-foreground transition hover:border-accent-strong hover:text-accent-strong"
-                    >
-                      <LinkIcon icon={link.icon} />
-                      <span>{link.label}</span>
-                    </a>
-                  ),
-                )}
+                <div className="hm-links">
+                  {project.links.map((link) =>
+                    link.icon === "phone" ? (
+                      <a
+                        key={link.href}
+                        href={link.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={link.label}
+                        title={link.label}
+                        className="tp-btn sm"
+                      >
+                        <FaApple className={iconClassName} aria-hidden="true" />
+                        <FaAndroid
+                          className={iconClassName}
+                          aria-hidden="true"
+                        />
+                      </a>
+                    ) : (
+                      <a
+                        key={link.href}
+                        href={link.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="tp-btn sm"
+                      >
+                        <LinkIcon icon={link.icon} />
+                        <span>{link.label}</span>
+                      </a>
+                    ),
+                  )}
+                </div>
               </div>
             </div>
           </article>

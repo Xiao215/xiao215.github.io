@@ -7,6 +7,9 @@ export const metadata: Metadata = {
   description:
     "Badminton, basketball and tennis on Xiao Zhang's site, and a slime to throw them at.",
   openGraph: { title: "Sport", url: "/sport/" },
+  // Hidden for now: out of the nav and sitemap, and not indexed. The page
+  // still works for anyone with the link.
+  robots: { index: false, follow: false },
 };
 
 export default function SportPage() {
