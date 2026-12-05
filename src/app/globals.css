@@ -689,6 +689,62 @@ a {
   }
 }
 
+/* Site-wide shrine backdrop (src/components/hoyo-backdrop.tsx). */
+.hoyo-backdrop {
+  --backdrop-edge: 0px;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 1.6s ease;
+}
+
+.hoyo-backdrop[data-state="ready"] {
+  opacity: 1;
+}
+
+/* On wide screens the art is a tall panel in the middle; melt its side edges
+   into the clear colour (the player's, rgb 29 30 54). --backdrop-edge is where
+   the art starts, in px, set by the component; 0 when the art fills the width. */
+.hoyo-backdrop__edges {
+  --backdrop-melt: min(11rem, var(--backdrop-edge) * 2);
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      to right,
+      rgb(29 30 54 / 0.55) 0,
+      rgb(29 30 54) var(--backdrop-edge),
+      rgb(29 30 54 / 0) calc(var(--backdrop-edge) + var(--backdrop-melt)),
+      rgb(29 30 54 / 0) calc(100% - var(--backdrop-edge) - var(--backdrop-melt)),
+      rgb(29 30 54) calc(100% - var(--backdrop-edge)),
+      rgb(29 30 54 / 0.55) 100%
+    );
+}
+
+.hoyo-backdrop__scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 16% 12%, rgba(216, 144, 192, 0.1), transparent 30rem),
+    radial-gradient(circle at 88% 18%, rgba(144, 144, 216, 0.12), transparent 32rem),
+    linear-gradient(to bottom, rgb(24 26 40 / 0.35), rgb(24 26 40 / 0.55) 55%, rgb(24 26 40 / 0.8));
+}
+
+/* On phones the text runs across the whole picture: dim it more. */
+@media (max-width: 767px) {
+  .hoyo-backdrop__scrim {
+    background: linear-gradient(
+      to bottom,
+      rgb(24 26 40 / 0.5),
+      rgb(24 26 40 / 0.66) 45%,
+      rgb(24 26 40 / 0.84)
+    );
+  }
+}
+
 .sakura-layer {
   position: fixed;
   inset: 0;

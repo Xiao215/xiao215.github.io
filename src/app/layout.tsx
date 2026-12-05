@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { SakuraFall } from "@/components/sakura-fall";
+import { HoyoBackdrop } from "@/components/hoyo-backdrop";
 import { SiteSlimeCompanion } from "@/components/slime-companion";
 import "./globals.css";
 
@@ -53,7 +53,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="h-full antialiased">
       <body className="min-h-full">
-        <SakuraFall />
+        <HoyoBackdrop />
         <div className="relative z-10">{children}</div>
         <SiteSlimeCompanion />
       </body>

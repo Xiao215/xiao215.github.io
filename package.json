@@ -10,6 +10,7 @@
     "globe-geometry": "node scripts/build-globe-geometry.mjs"
   },
   "dependencies": {
+    "@esotericsoftware/spine-webgl": "4.2.120",
     "lucide-react": "^1.16.0",
     "next": "16.3.5",
     "react": "19.2.4",
