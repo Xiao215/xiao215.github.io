@@ -5,7 +5,7 @@
 // HoYoverse's Genshin Impact web events (public/figures, public/hoyo), drawn
 // by SpineFigure. Fan page, non-commercial; the art belongs to HoYoverse.
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { usePathname } from "next/navigation";
 import { SpineFigure, type Tracks } from "./spine-figure";
 
@@ -37,11 +37,13 @@ type Pose = {
 function Figure({
   pose,
   className,
+  style,
   label,
   forced,
 }: {
   pose: Pose;
   className?: string;
+  style?: CSSProperties;
   label?: string;
   forced?: Tracks;
 }) {
@@ -75,6 +77,7 @@ function Figure({
     return (
       <span
         className={`figure ${className ?? ""}`}
+        style={style}
         onPointerEnter={() => setHover(true)}
         onPointerLeave={() => setHover(false)}
         aria-hidden="true"
@@ -87,6 +90,7 @@ function Figure({
     <button
       type="button"
       className={`figure figure--tap ${className ?? ""}`}
+      style={style}
       aria-label={label}
       onPointerEnter={() => setHover(true)}
       onPointerLeave={() => setHover(false)}
@@ -152,13 +156,20 @@ export function ShelfCat() {
   );
 }
 
-const DRAGONS: [string, string, string][] = [
-  ["p6_youjilong", "b", "Little sea dragon"],
-  ["p6_jifenglong", "a2b>b", "Little brown dragon"],
-  ["p6_longyilong", "a2b>b", "Little red dragon"],
-  ["p6_mingshilong", "a2b>b", "Little blue dragon"],
-  ["p6_tujiaolong", "a2b>b", "Little horned dragon"],
-  ["p6_yelong", "a2b>b", "Little green dragon"],
+/**
+ * Rig, wake-up move, label, and how far to sink it (percent of its height)
+ * so its feet meet the line. Each frame rests on the rig's lowest piece, but
+ * that is not always what you see standing: the sea dragon floats and its
+ * tail curls below its shadow, the blue one's shadow is too dark to show on
+ * the footer, and the green one's tail art has empty space under it.
+ */
+const DRAGONS: [string, string, string, number][] = [
+  ["p6_youjilong", "b", "Little sea dragon", 14],
+  ["p6_jifenglong", "a2b>b", "Little brown dragon", 0],
+  ["p6_longyilong", "a2b>b", "Little red dragon", 1],
+  ["p6_mingshilong", "a2b>b", "Little blue dragon", 2.6],
+  ["p6_tujiaolong", "a2b>b", "Little horned dragon", 0],
+  ["p6_yelong", "a2b>b", "Little green dragon", 3],
 ];
 
 /** Home, footer: six little dragons dozing along the edge (tap one to wake it), and Lumine waving goodbye. */
@@ -166,10 +177,11 @@ export function FooterParty() {
   return (
     <div className="fig-party">
       <div className="fig-dragons">
-        {DRAGONS.map(([rig, wake, label]) => (
+        {DRAGONS.map(([rig, wake, label, sink]) => (
           <Figure
             key={rig}
-            className={rig === "p6_youjilong" ? "fig-dragon fig-dragon-sea" : "fig-dragon"}
+            className="fig-dragon"
+            style={sink ? { transform: `translateY(${sink}%)` } : undefined}
             label={label}
             pose={{
               rig: `/hoyo/dragons/rigs/${rig}`,

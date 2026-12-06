@@ -147,12 +147,6 @@ a {
   aspect-ratio: 1;
 }
 
-/* The sea dragon floats, so its frame reaches below its shadow (the tail
-   curls down past it). Sink it until the shadow sits on the line. */
-.fig-dragon-sea {
-  transform: translateY(14%);
-}
-
 .fig-wave {
   flex: none;
   width: 3.6rem;
