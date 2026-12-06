@@ -576,7 +576,7 @@ export const travelGroundLegs = [
   route("shanghai-suzhou", "shanghai", "suzhou"),
   route("beijing-tianjin", "beijing", "tianjin"),
   route("changchun-yanji", "changchun", "yanji"),
-  route("zhejiang-wuyuan", "zhejiang", "wuyuan"),
+  route("fuzhou-wuyuan", "fuzhou", "wuyuan"),
   route("fuzhou-ningde", "fuzhou", "ningde"),
   route("hong-kong-fuzhou", "hong-kong", "fuzhou"),
   route("phnom-penh-angkor-wat", "phnom-penh", "angkor-wat"),

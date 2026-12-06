@@ -29,15 +29,12 @@ const THEME: GlobeTheme = {
   atmosphereSize: 1.16,
   graticule: { color: "#5c526f", alpha: 0.26, width: 1 },
   equator: { color: PINK, alpha: 0.2, width: 1 },
-  stipple: {
-    color: "#a8a2bd",
-    alpha: 0.7,
-    size: 1.7,
-  },
-  coast: { color: CREAM, alpha: 0.5, width: 1 },
+  // Solid land lit like the sphere; the countries a city sits in are tinted pink.
+  land: { light: "#4a4a68", dark: "#2e3044", visited: PINK, visitedAlpha: 0.2 },
+  coast: { color: CREAM, alpha: 0.75, width: 1.1 },
   // Solid (the overland routes are the dashed cream lines) and a touch fainter
   // than the coast, so the land still reads as one shape.
-  borders: { color: CREAM, alpha: 0.42, width: 0.85 },
+  borders: { color: CREAM, alpha: 0.4, width: 0.85 },
   arc: {
     color: LAVENDER,
     activeColor: PINK,

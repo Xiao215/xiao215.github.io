@@ -3,8 +3,12 @@
  *
  * Everything is a unit sphere that gets rotated, projected and drawn back to
  * front. That buys exact control over something a generic globe gets wrong:
- * arcs fading as they pass behind the planet.
+ * arcs fading as they pass behind the planet. The one exception is the filled
+ * land: d3-geo draws that, because cutting polygons off cleanly at the horizon
+ * is exactly the fiddly part it gets right.
  */
+import { geoContains, geoOrthographic, geoPath } from "d3-geo";
+import type { MultiPolygon } from "geojson";
 import geometry from "@/lib/globe-geometry.json";
 import {
   travelGroundLegs,
@@ -32,10 +36,13 @@ type Vec = [number, number, number];
 /** A [lng, lat] pair, as the generated geometry stores them. */
 type Point = readonly number[];
 
-export type PointStyle = {
-  color: string;
-  alpha: number;
-  size: number;
+/** Land filled solid, lit from the same corner as the sphere. */
+export type LandStyle = {
+  light: string;
+  dark: string;
+  /** Tint for the countries a travel city sits in. */
+  visited?: string;
+  visitedAlpha?: number;
 };
 
 export type LineStyle = { color: string; alpha: number; width: number };
@@ -82,7 +89,7 @@ export type GlobeTheme = {
   atmosphereSize?: number;
   graticule?: LineStyle;
   equator?: LineStyle;
-  stipple?: PointStyle;
+  land?: LandStyle;
   coast?: LineStyle;
   borders?: LineStyle;
   arc: ArcStyle;
@@ -219,15 +226,7 @@ export function localTimeAt(place: GlobePlace) {
 export function antipodeOf(place: GlobePlace) {
   const lat = -place.lat;
   const lng = place.lng > 0 ? place.lng - 180 : place.lng + 180;
-  const span = 1.3 / Math.max(0.25, Math.cos((lat * Math.PI) / 180));
-  const dots: Point[] = geometry.stipple;
-  let land = false;
-  for (const dot of dots) {
-    if (Math.abs(dot[1] - lat) < 1.3 && Math.abs(dot[0] - lng) < span) {
-      land = true;
-      break;
-    }
-  }
+  const land = countryAt(lng, lat) >= 0;
   const north = lat >= 0 ? "N" : "S";
   const east = lng >= 0 ? "E" : "W";
   return `${land ? "Land" : "Ocean"} \u00b7 ${Math.abs(lat).toFixed(0)}${north} ${Math.abs(lng).toFixed(0)}${east}`;
@@ -278,9 +277,83 @@ export const travelLegs: GlobeLeg[] = [
   ...travelGroundLegs.map((leg) => buildLeg(leg, "ground")),
 ];
 
+/** The land as one shape, for the fill. */
+const landShape: MultiPolygon = { type: "MultiPolygon", coordinates: geometry.land };
+
+/**
+ * The coastline is the land's outline, less the straight edges world-atlas
+ * adds along the date line where it cuts Russia, Fiji and Antarctica in two.
+ */
+function coastLines() {
+  const lines: Point[][] = [];
+  for (const ring of geometry.land.flat()) {
+    let line: Point[] = [];
+    for (const point of ring) {
+      const last = line[line.length - 1];
+      if (last && Math.abs(last[0]) === 180 && Math.abs(point[0]) === 180) {
+        if (line.length > 1) lines.push(line);
+        line = [];
+      }
+      line.push(point);
+    }
+    if (line.length > 1) lines.push(line);
+  }
+  return lines;
+}
+
+/**
+ * Each country with a rough longitude/latitude box. A point test against every
+ * country costs ~90ms (more on a phone); the box rules out all but one or two.
+ * A box wider than half the planet means the country crosses the date line, so
+ * only its latitudes count.
+ */
+const countryBoxes = geometry.countries.map((polygons) => {
+  let west = 180;
+  let east = -180;
+  let south = 90;
+  let north = -90;
+  for (const ring of polygons.flat()) {
+    for (const [lng, lat] of ring) {
+      west = Math.min(west, lng);
+      east = Math.max(east, lng);
+      south = Math.min(south, lat);
+      north = Math.max(north, lat);
+    }
+  }
+  const shape: MultiPolygon = { type: "MultiPolygon", coordinates: polygons };
+  return { shape, west, east, south, north, wraps: east - west > 180 };
+});
+
+/** The index of the country at a point, or -1 for the sea. */
+function countryAt(lng: number, lat: number) {
+  return countryBoxes.findIndex(
+    (box) =>
+      lat >= box.south &&
+      lat <= box.north &&
+      (box.wraps || (lng >= box.west && lng <= box.east)) &&
+      geoContains(box.shape, [lng, lat]),
+  );
+}
+
+/**
+ * The countries the travel cities sit in, worked out once when the first globe
+ * is made: a few dozen point-in-polygon tests, done while the page is loading
+ * anyway, so the tint never arrives later and forces a redraw mid-scroll.
+ */
+let visitedShape: MultiPolygon | null = null;
+function findVisitedCountries() {
+  if (!visitedShape) {
+    const visited = new Set(travelPlaces.map((place) => countryAt(place.lng, place.lat)));
+    visitedShape = {
+      type: "MultiPolygon",
+      coordinates: geometry.countries.filter((_, index) => visited.has(index)).flat(),
+    };
+  }
+  return visitedShape;
+}
+
 const shared = {
-  stipple: packPoints(geometry.stipple),
-  coast: packLines(geometry.coast),
+  coast: packLines(coastLines()),
   borders: packLines(geometry.borders),
   graticule: ringOfLines(30),
   equator: packLines([
@@ -337,6 +410,14 @@ export function createGlobe(
   const layerCtx = layer.getContext("2d");
   let layerKey = "";
   let shownKey = "";
+  /**
+   * Under that, the planet alone (sphere, land, lines), which only changes when
+   * the globe turns or zooms. Hovering or picking a city then redraws just the
+   * routes and markers instead of refilling every country.
+   */
+  const ground = document.createElement("canvas");
+  const groundCtx = ground.getContext("2d");
+  let groundKey = "";
   const theme = options.theme;
   const reduceMotion =
     typeof window !== "undefined" &&
@@ -382,7 +463,10 @@ export function createGlobe(
     layer.width = canvas.width;
     layer.height = canvas.height;
     layerCtx?.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-    layerKey = shownKey = "";
+    ground.width = canvas.width;
+    ground.height = canvas.height;
+    groundCtx?.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    layerKey = shownKey = groundKey = "";
     baseRadius = (Math.min(width, height) / 2) * (options.fill ?? 0.9);
     radius = baseRadius * zoom;
     centerX = width / 2;
@@ -465,25 +549,39 @@ export function createGlobe(
   }
 
   /**
-   * The grid is even on the sphere, so in screen space it crowds toward the limb.
-   * Scaling each dot with the globe's size and with how square-on its patch of
-   * surface is keeps the ink per square pixel even.
+   * d3's orthographic projection set to match project(): our yaw is its
+   * longitude turn less a quarter (the two frames start 90 degrees apart), and
+   * our pitch is its tilt with the sign flipped.
    */
-  function drawPoints(source: Float32Array, style: PointStyle) {
-    // Dots grow with the globe's size, but more slowly once zoomed in, so a
-    // close look shows the grid opening up rather than a blown-up picture.
-    const scale = Math.max(0.7, baseRadius / 240) * zoom ** 0.75;
-    ctx.fillStyle = style.color;
-    for (let i = 0; i < source.length; i += 3) {
-      project(i, source);
-      if (pz <= 0.04) continue;
-      // Zoomed in, most of the near side is off the canvas.
-      if (px < -4 || py < -4 || px > width + 4 || py > height + 4) continue;
-      ctx.globalAlpha = style.alpha * (0.3 + 0.7 * pz);
-      const size = style.size * scale * Math.sqrt(pz);
-      ctx.fillRect(px - size / 2, py - size / 2, size, size);
+  const landProjection = geoOrthographic().clipAngle(90).precision(1);
+  if (theme.land?.visited) findVisitedCountries();
+
+  function drawLand(style: LandStyle) {
+    landProjection
+      .translate([centerX, centerY])
+      .scale(radius)
+      .rotate([rotation.yaw / DEG + 90, -rotation.pitch / DEG]);
+    const path = geoPath(landProjection, ctx);
+    const fill = ctx.createRadialGradient(
+      centerX - radius * 0.4,
+      centerY - radius * 0.45,
+      radius * 0.05,
+      centerX,
+      centerY,
+      radius * 1.05,
+    );
+    fill.addColorStop(0, style.light);
+    fill.addColorStop(1, style.dark);
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    path(landShape);
+    ctx.fill();
+    if (style.visited && visitedShape) {
+      ctx.fillStyle = rgba(style.visited, style.visitedAlpha ?? 0.2);
+      ctx.beginPath();
+      path(visitedShape);
+      ctx.fill();
     }
-    ctx.globalAlpha = 1;
   }
 
   function drawLines(lines: Float32Array[], style: LineStyle) {
@@ -690,15 +788,15 @@ export function createGlobe(
   }
 
   /** The globe itself and the routes: everything under the markers. */
-  function drawBase() {
+  /** The planet itself: everything that depends only on the turn and zoom. */
+  function drawGround() {
     drawAtmosphere();
     drawSphere();
     if (theme.graticule) drawLines(shared.graticule, theme.graticule);
-    if (theme.stipple) drawPoints(shared.stipple, theme.stipple);
+    if (theme.land) drawLand(theme.land);
     if (theme.borders) drawLines(shared.borders, theme.borders);
     if (theme.coast) drawLines(shared.coast, theme.coast);
     if (theme.equator) drawLines(shared.equator, theme.equator);
-    drawArcs();
   }
 
   const pulsing = !!theme.marker.pulse && !reduceMotion;
@@ -735,9 +833,17 @@ export function createGlobe(
         return;
       }
       if (key !== layerKey) {
+        const turn = `${rotation.yaw} ${rotation.pitch} ${zoom}`;
+        if (turn !== groundKey && groundCtx) {
+          groundCtx.clearRect(0, 0, width, height);
+          ctx = groundCtx;
+          drawGround();
+          groundKey = turn;
+        }
         cached.clearRect(0, 0, width, height);
+        cached.drawImage(ground, 0, 0, width, height);
         ctx = cached;
-        drawBase();
+        drawArcs();
         drawMarkers(now, selected);
         ctx = main;
         layerKey = key;
@@ -749,7 +855,8 @@ export function createGlobe(
       shownKey = key;
     } else {
       ctx.clearRect(0, 0, width, height);
-      drawBase();
+      drawGround();
+      drawArcs();
       drawMarkers(now, -1);
       shownKey = "";
     }
