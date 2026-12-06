@@ -84,6 +84,7 @@ export type GlobeTheme = {
   equator?: LineStyle;
   stipple?: PointStyle;
   coast?: LineStyle;
+  borders?: LineStyle;
   arc: ArcStyle;
   ground?: ArcStyle;
   marker: MarkerStyle;
@@ -96,12 +97,19 @@ export type GlobeOptions = {
   fill?: number;
   focus?: boolean;
   onSelect?: (place: GlobePlace, index: number, fromCanvas: boolean) => void;
+  /** A plain scroll over the globe: the page scrolls, so say how to zoom instead. */
+  onZoomHint?: () => void;
 };
 
 export type GlobeHandle = {
   select: (index: number) => void;
+  /** Zoom by a factor about the middle of the globe, as the +/- buttons do. */
+  zoomBy: (factor: number) => void;
   destroy: () => void;
 };
+
+const MIN_ZOOM = 1;
+const MAX_ZOOM = 5;
 
 function toVec(lat: number, lng: number): Vec {
   const phi = (90 - lat) * DEG;
@@ -273,6 +281,7 @@ export const travelLegs: GlobeLeg[] = [
 const shared = {
   stipple: packPoints(geometry.stipple),
   coast: packLines(geometry.coast),
+  borders: packLines(geometry.borders),
   graticule: ringOfLines(30),
   equator: packLines([
     Array.from({ length: 181 }, (_, i) => [-180 + i * 2, 0] as Point),
@@ -314,7 +323,7 @@ export function createGlobe(
 ): GlobeHandle {
   const context = canvas.getContext("2d");
   if (!context) {
-    return { select: () => {}, destroy: () => {} };
+    return { select: () => {}, zoomBy: () => {}, destroy: () => {} };
   }
   /** Where the draw functions paint: the canvas, or the cached layer below. */
   const main = context;
@@ -336,7 +345,11 @@ export function createGlobe(
   const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
   let width = 0;
   let height = 0;
+  /** The globe's radius at zoom 1; `radius` is that times the current zoom. */
+  let baseRadius = 0;
   let radius = 0;
+  let zoom = 1;
+  let zoomTarget = 1;
   let centerX = 0;
   let centerY = 0;
 
@@ -370,7 +383,8 @@ export function createGlobe(
     layer.height = canvas.height;
     layerCtx?.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
     layerKey = shownKey = "";
-    radius = (Math.min(width, height) / 2) * (options.fill ?? 0.9);
+    baseRadius = (Math.min(width, height) / 2) * (options.fill ?? 0.9);
+    radius = baseRadius * zoom;
     centerX = width / 2;
     centerY = height / 2;
   }
@@ -456,13 +470,17 @@ export function createGlobe(
    * surface is keeps the ink per square pixel even.
    */
   function drawPoints(source: Float32Array, style: PointStyle) {
-    const zoom = Math.max(0.7, radius / 240);
+    // Dots grow with the globe's size, but more slowly once zoomed in, so a
+    // close look shows the grid opening up rather than a blown-up picture.
+    const scale = Math.max(0.7, baseRadius / 240) * zoom ** 0.75;
     ctx.fillStyle = style.color;
     for (let i = 0; i < source.length; i += 3) {
       project(i, source);
       if (pz <= 0.04) continue;
+      // Zoomed in, most of the near side is off the canvas.
+      if (px < -4 || py < -4 || px > width + 4 || py > height + 4) continue;
       ctx.globalAlpha = style.alpha * (0.3 + 0.7 * pz);
-      const size = style.size * zoom * Math.sqrt(pz);
+      const size = style.size * scale * Math.sqrt(pz);
       ctx.fillRect(px - size / 2, py - size / 2, size, size);
     }
     ctx.globalAlpha = 1;
@@ -677,6 +695,7 @@ export function createGlobe(
     drawSphere();
     if (theme.graticule) drawLines(shared.graticule, theme.graticule);
     if (theme.stipple) drawPoints(shared.stipple, theme.stipple);
+    if (theme.borders) drawLines(shared.borders, theme.borders);
     if (theme.coast) drawLines(shared.coast, theme.coast);
     if (theme.equator) drawLines(shared.equator, theme.equator);
     drawArcs();
@@ -689,14 +708,19 @@ export function createGlobe(
     const settled =
       !dragging &&
       Math.abs(target.yaw - rotation.yaw) < 1e-4 &&
-      Math.abs(target.pitch - rotation.pitch) < 1e-4;
+      Math.abs(target.pitch - rotation.pitch) < 1e-4 &&
+      Math.abs(zoomTarget - zoom) < 1e-3;
     if (settled) {
       rotation.yaw = target.yaw;
       rotation.pitch = target.pitch;
+      zoom = zoomTarget;
     } else {
       rotation.yaw += (target.yaw - rotation.yaw) * 0.09;
       rotation.pitch += (target.pitch - rotation.pitch) * 0.09;
+      // Zoom eases faster than the turn, so it feels attached to the wheel.
+      zoom += (zoomTarget - zoom) * (reduceMotion ? 1 : 0.2);
     }
+    radius = baseRadius * zoom;
     cosYaw = Math.cos(rotation.yaw);
     sinYaw = Math.sin(rotation.yaw);
     cosPitch = Math.cos(rotation.pitch);
@@ -704,7 +728,7 @@ export function createGlobe(
 
     if (settled && layerCtx) {
       const cached = layerCtx;
-      const key = `${rotation.yaw} ${rotation.pitch} ${selected} ${hovered}`;
+      const key = `${rotation.yaw} ${rotation.pitch} ${zoom} ${selected} ${hovered}`;
       // Nothing moves and nothing pulses: the canvas already shows this.
       if (key === shownKey && !pulsing) {
         frameId = onScreen ? requestAnimationFrame(frame) : 0;
@@ -751,9 +775,89 @@ export function createGlobe(
     return best;
   }
 
+  /**
+   * The point on the sphere under a canvas position, in world space, as the
+   * globe will stand once it finishes moving (target turn and zoom). Null off
+   * the globe.
+   */
+  function worldAt(x: number, y: number): Vec | null {
+    const r = baseRadius * zoomTarget;
+    const sx = (x - centerX) / r;
+    const sy = (centerY - y) / r;
+    const d = sx * sx + sy * sy;
+    if (d >= 1) return null;
+    const sz = Math.sqrt(1 - d);
+    const cy = Math.cos(target.yaw);
+    const sY = Math.sin(target.yaw);
+    const cp = Math.cos(target.pitch);
+    const sp = Math.sin(target.pitch);
+    // Undo the pitch, then the yaw (the transpose of project()'s rotation).
+    const wy = cp * sy + sp * sz;
+    const z1 = -sp * sy + cp * sz;
+    return [cy * sx - sY * z1, wy, sY * sx + cy * z1];
+  }
+
+  /**
+   * Turn the globe so world point `v` lands at canvas position (x, y) at the
+   * target zoom: what keeps the spot under the cursor still while zooming.
+   */
+  function aimAt(v: Vec, x: number, y: number) {
+    const r = baseRadius * zoomTarget;
+    const rho = Math.hypot(v[0], v[2]);
+    const a = Math.max(-rho, Math.min(rho, (x - centerX) / r));
+    const b = (centerY - y) / r;
+    const phi = Math.atan2(v[2], v[0]);
+    const spread = rho > 1e-6 ? Math.acos(a / rho) : 0;
+    let best: { yaw: number; pitch: number } | null = null;
+    let bestCost = Infinity;
+    for (const yaw of [phi + spread, phi - spread]) {
+      const z1 = rho * Math.sin(phi - yaw);
+      const m = Math.hypot(v[1], z1);
+      const bb = Math.max(-m, Math.min(m, b));
+      const pitch = Math.atan2(Math.sqrt(Math.max(0, m * m - bb * bb)), bb) - Math.atan2(z1, v[1]);
+      const twoPi = Math.PI * 2;
+      const dyaw = ((((yaw - target.yaw + Math.PI) % twoPi) + twoPi) % twoPi) - Math.PI;
+      const dpitch = ((((pitch - target.pitch + Math.PI) % twoPi) + twoPi) % twoPi) - Math.PI;
+      const cost = Math.abs(dyaw) + Math.abs(dpitch);
+      if (cost < bestCost) {
+        bestCost = cost;
+        best = { yaw: target.yaw + dyaw, pitch: target.pitch + dpitch };
+      }
+    }
+    if (!best) return;
+    target.yaw = best.yaw;
+    target.pitch = Math.max(-1.05, Math.min(1.05, best.pitch));
+  }
+
+  /** Zoom by `factor`, keeping whatever is under (x, y) where it is. */
+  function zoomAround(factor: number, x: number, y: number) {
+    const next = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, zoomTarget * factor));
+    if (next === zoomTarget) return;
+    const anchor = worldAt(x, y);
+    zoomTarget = next;
+    if (anchor) aimAt(anchor, x, y);
+    if (!frameId && !dead) frameId = requestAnimationFrame(frame);
+  }
+
+  /** Touch points currently down, for the two-finger pinch. */
+  const touches = new Map<number, { x: number; y: number }>();
+  let pinchDistance = 0;
+
+  function pinchState() {
+    const [a, b] = [...touches.values()];
+    return { distance: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  }
+
   function onPointerDown(event: PointerEvent) {
+    const rect = canvas.getBoundingClientRect();
+    touches.set(event.pointerId, { x: event.clientX - rect.left, y: event.clientY - rect.top });
+    if (touches.size === 2) {
+      // A second finger turns the drag into a pinch.
+      pinchDistance = pinchState().distance;
+      moved = true;
+    }
     dragging = true;
-    moved = false;
+    if (touches.size === 1) moved = false;
     lastX = event.clientX;
     lastY = event.clientY;
     canvas.setPointerCapture(event.pointerId);
@@ -761,6 +865,15 @@ export function createGlobe(
 
   function onPointerMove(event: PointerEvent) {
     const rect = canvas.getBoundingClientRect();
+    if (touches.has(event.pointerId)) {
+      touches.set(event.pointerId, { x: event.clientX - rect.left, y: event.clientY - rect.top });
+    }
+    if (touches.size >= 2) {
+      const pinch = pinchState();
+      if (pinchDistance > 0) zoomAround(pinch.distance / pinchDistance, pinch.x, pinch.y);
+      pinchDistance = pinch.distance;
+      return;
+    }
     if (!dragging) {
       const hit = nearestMarker(event.clientX - rect.left, event.clientY - rect.top);
       if (hit !== hovered) {
@@ -774,13 +887,24 @@ export function createGlobe(
     if (Math.abs(dx) + Math.abs(dy) > 3) moved = true;
     lastX = event.clientX;
     lastY = event.clientY;
-    target.yaw += dx * 0.006;
-    target.pitch = Math.max(-1.05, Math.min(1.05, target.pitch + dy * 0.006));
+    // Zoomed in, a pixel covers less of the planet, so the drag slows to match.
+    const speed = 0.006 / zoomTarget;
+    target.yaw += dx * speed;
+    target.pitch = Math.max(-1.05, Math.min(1.05, target.pitch + dy * speed));
   }
 
   function onPointerUp(event: PointerEvent) {
     if (canvas.hasPointerCapture(event.pointerId)) {
       canvas.releasePointerCapture(event.pointerId);
+    }
+    touches.delete(event.pointerId);
+    if (touches.size === 1) {
+      // One finger lifted from a pinch: carry on dragging with the other.
+      const [rest] = [...touches.values()];
+      const rect = canvas.getBoundingClientRect();
+      lastX = rest.x + rect.left;
+      lastY = rest.y + rect.top;
+      return;
     }
     dragging = false;
     if (moved) return;
@@ -796,6 +920,7 @@ export function createGlobe(
   canvas.addEventListener("pointermove", onPointerMove);
   canvas.addEventListener("pointerup", onPointerUp);
   canvas.addEventListener("pointercancel", onPointerUp);
+  canvas.addEventListener("wheel", onWheel, { passive: false });
   canvas.style.cursor = "grab";
   canvas.style.touchAction = "none";
 
@@ -810,7 +935,30 @@ export function createGlobe(
   resize();
   frameId = requestAnimationFrame(frame);
 
+  /**
+   * Like a map: a plain scroll still scrolls the page, and holding Cmd, Ctrl
+   * or Shift turns it into zoom. A trackpad pinch arrives as a Ctrl-scroll.
+   */
+  function onWheel(event: WheelEvent) {
+    if (!event.metaKey && !event.ctrlKey && !event.shiftKey) {
+      options.onZoomHint?.();
+      return;
+    }
+    event.preventDefault();
+    // Shift turns a vertical wheel into a horizontal one on some systems.
+    let delta = event.deltaY || event.deltaX;
+    if (event.deltaMode === 1) delta *= 16;
+    else if (event.deltaMode === 2) delta *= height;
+    // Pinches send small, frequent deltas; wheels send big steps. Both scale well here.
+    const factor = Math.exp(-Math.max(-60, Math.min(60, delta)) * (event.ctrlKey ? 0.012 : 0.004));
+    const rect = canvas.getBoundingClientRect();
+    zoomAround(factor, event.clientX - rect.left, event.clientY - rect.top);
+  }
+
   const handle: GlobeHandle = {
+    zoomBy(factor) {
+      zoomAround(factor, centerX, centerY);
+    },
     select(index) {
       selected = index;
       weigh();
@@ -830,6 +978,7 @@ export function createGlobe(
       canvas.removeEventListener("pointermove", onPointerMove);
       canvas.removeEventListener("pointerup", onPointerUp);
       canvas.removeEventListener("pointercancel", onPointerUp);
+      canvas.removeEventListener("wheel", onWheel);
     },
   };
 

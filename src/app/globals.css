@@ -377,6 +377,58 @@ a {
   pointer-events: none;
 }
 
+/* Map-style zoom buttons, top right of the globe card. */
+.globe-zoom {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid rgba(92, 82, 111, 0.7);
+  border-radius: 7px;
+  background: rgba(24, 24, 72, 0.45);
+  pointer-events: auto;
+}
+
+.globe-zoom button {
+  width: 30px;
+  height: 28px;
+  color: var(--muted);
+  font: 500 17px/1 var(--font-mono);
+  cursor: pointer;
+  transition: 140ms;
+}
+
+.globe-zoom button + button {
+  border-top: 1px solid rgba(92, 82, 111, 0.6);
+}
+
+.globe-zoom button:hover {
+  background: rgba(241, 165, 216, 0.14);
+  color: var(--foreground);
+}
+
+/* "Hold ⌘ and scroll to zoom", shown briefly over the globe as maps do. */
+.globe-hint {
+  position: absolute;
+  inset: 50% 0 auto;
+  z-index: 1;
+  width: max-content;
+  max-width: calc(100% - 2rem);
+  margin: -1rem auto 0;
+  padding: 0.5rem 0.9rem;
+  border-radius: 999px;
+  background: rgba(16, 16, 40, 0.78);
+  color: var(--foreground);
+  font-size: 13px;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+
+.globe-hint.is-on {
+  opacity: 1;
+}
+
 .globe-canvas {
   display: block;
   width: 100%;
@@ -720,6 +772,11 @@ a {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   color: var(--accent-warm);
+}
+
+/* The routes count can run long ("12 flights · 2 overland"): let it wrap. */
+.travel-meta dd.travel-meta__wrap {
+  white-space: normal;
 }
 
 /* The two scrolling panels in the travel card. Left to the platform default,

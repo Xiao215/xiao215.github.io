@@ -35,6 +35,9 @@ const THEME: GlobeTheme = {
     size: 1.7,
   },
   coast: { color: CREAM, alpha: 0.5, width: 1 },
+  // Solid (the overland routes are the dashed cream lines) and a touch fainter
+  // than the coast, so the land still reads as one shape.
+  borders: { color: CREAM, alpha: 0.42, width: 0.85 },
   arc: {
     color: LAVENDER,
     activeColor: PINK,
@@ -167,10 +170,24 @@ export function TravelExplorer() {
   // The ticket reads as arriving at the city you have selected.
   const [ticketTo, setTicketTo] = useState(START);
   const [query, setQuery] = useState("");
+  // Set for a moment when someone scrolls over the globe without a modifier key.
+  // The text stays put after it hides, so it can fade out rather than vanish.
+  const [zoomHint, setZoomHint] = useState("");
+  const [hintOn, setHintOn] = useState(false);
+  const hintTimer = useRef(0);
 
   const place = travelPlaces[selected];
   const connections = useMemo(() => legsTouching(selected), [selected]);
-  const flightCount = connections.filter((leg) => leg.kind !== "ground").length;
+  const groundCount = connections.filter((leg) => leg.kind === "ground").length;
+  const flightCount = connections.length - groundCount;
+  // "3 flights · 2 overland", dropping whichever kind this city has none of.
+  const routeSummary =
+    [
+      flightCount ? `${flightCount} ${flightCount === 1 ? "flight" : "flights"}` : "",
+      groundCount ? `${groundCount} overland` : "",
+    ]
+      .filter(Boolean)
+      .join(" · ") || "None yet";
   // Scans every land dot, so only redo it when the city changes.
   const antipode = useMemo(() => antipodeOf(travelPlaces[selected]), [selected]);
 
@@ -188,9 +205,17 @@ export function TravelExplorer() {
         setTicket(legsTouching(index)[0] ?? null);
         setTicketTo(index);
       },
+      onZoomHint: () => {
+        const mac = /Mac|iPhone|iPad/.test(navigator.userAgent);
+        setZoomHint(`Hold ${mac ? "⌘" : "Ctrl"} or Shift and scroll to zoom`);
+        setHintOn(true);
+        window.clearTimeout(hintTimer.current);
+        hintTimer.current = window.setTimeout(() => setHintOn(false), 1600);
+      },
     });
     globeRef.current = globe;
     return () => {
+      window.clearTimeout(hintTimer.current);
       globe.destroy();
       globeRef.current = null;
     };
@@ -235,6 +260,14 @@ export function TravelExplorer() {
             <div>
               <p className="font-mono text-xs uppercase text-accent-strong">Travel map</p>
             </div>
+            <div className="globe-zoom">
+              <button type="button" aria-label="Zoom in" onClick={() => globeRef.current?.zoomBy(1.6)}>
+                +
+              </button>
+              <button type="button" aria-label="Zoom out" onClick={() => globeRef.current?.zoomBy(1 / 1.6)}>
+                &minus;
+              </button>
+            </div>
           </div>
 
           <div className="globe-stage">
@@ -243,6 +276,9 @@ export function TravelExplorer() {
               className="globe-canvas"
               aria-label="Interactive travel globe"
             />
+            <p className={`globe-hint${hintOn ? " is-on" : ""}`} aria-hidden="true">
+              {zoomHint}
+            </p>
             {/* The place name fades in as you arrive, as it does when you walk
                 into a new area in the game. */}
             <div key={selected} className="area-banner" aria-hidden="true">
@@ -333,8 +369,8 @@ export function TravelExplorer() {
                 </dd>
               </div>
               <div>
-                <dt>Flights</dt>
-                <dd>{flightCount}</dd>
+                <dt>Routes</dt>
+                <dd className="travel-meta__wrap">{routeSummary}</dd>
               </div>
               <div>
                 <dt>Other side</dt>
@@ -344,7 +380,7 @@ export function TravelExplorer() {
           </div>
 
           <div className="travel-card">
-            <p className="font-mono text-xs uppercase text-accent-strong">Flights from here</p>
+            <p className="font-mono text-xs uppercase text-accent-strong">Routes from here</p>
             <div className="travel-legs">
               {connections.map((leg) => {
                 const otherIndex = leg.fromIndex === selected ? leg.toIndex : leg.fromIndex;
@@ -356,7 +392,7 @@ export function TravelExplorer() {
                   >
                     <span>
                       {travelPlaces[otherIndex].place}
-                      {leg.kind === "ground" ? <i>land</i> : null}
+                      <i>{leg.kind === "ground" ? "overland" : "flight"}</i>
                     </span>
                     <span className="km">{number(leg.km)} km</span>
                   </button>
