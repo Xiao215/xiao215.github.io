@@ -15,8 +15,11 @@ const navLinks = [
 export function SiteNav() {
   const pathname = usePathname();
 
+  // A near-solid fill rather than a backdrop blur: blurring the live WebGL
+  // backdrop and the page sliding under it made the bar flicker during fast
+  // scrolls. The backdrop is dim enough that the two look the same.
   return (
-    <nav className="sticky top-4 z-40 rounded-md border border-line/60 bg-surface-soft/72 px-4 py-3 text-sm shadow-[0_18px_60px_rgba(24,24,72,0.18)] backdrop-blur-md">
+    <nav className="sticky top-4 z-40 rounded-md border border-line/60 bg-surface-soft/90 px-4 py-3 text-sm shadow-[0_18px_60px_rgba(24,24,72,0.18)]">
       <div className="flex flex-col gap-7 sm:flex-row sm:items-center sm:justify-between">
         <Link
           href="/"
