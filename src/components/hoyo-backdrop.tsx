@@ -93,6 +93,9 @@ export function HoyoBackdrop() {
 function ShrineBackdrop() {
   const hostRef = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
+  // Phones keep to 30fps so scrolling stays smooth; elsewhere the petals and
+  // lanterns move at 60, where 30 reads as stutter next to the scroll.
+  const [fps] = useState(() => (matchMedia("(pointer: coarse)").matches ? 30 : 60));
 
   // The player asks for its framing on every resize; keep the side melt in step.
   const focus = useCallback((w: number, h: number) => {
@@ -110,9 +113,9 @@ function ShrineBackdrop() {
         focus={focus}
         sway="idle"
         maxPixelRatio={1.5}
-        // A dimmed, slow-moving backdrop: 30fps and no multisampling look the
-        // same under the scrim and leave the GPU free for scrolling.
-        maxFps={30}
+        // No multisampling: it looks the same under the scrim and leaves the
+        // GPU free for scrolling.
+        maxFps={fps}
         antialias={false}
         background={CLEAR}
         autoplay={INTRO}

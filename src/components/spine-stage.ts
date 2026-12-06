@@ -45,13 +45,19 @@ type RigFiles = { json: RigJson; atlas: string; images: Map<string, HTMLImageEle
 
 const files = new Map<string, Promise<RigFiles>>();
 
-function loadImage(src: string) {
-  return new Promise<HTMLImageElement>((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error(`image ${src}`));
-    img.src = src;
-  });
+/**
+ * Load and decode an atlas page. Decoding here, off the main thread, means the
+ * texture upload later does not decode the PNG itself mid-scroll.
+ */
+async function loadImage(src: string) {
+  const img = new Image();
+  img.src = src;
+  try {
+    await img.decode();
+  } catch {
+    throw new Error(`image ${src}`);
+  }
+  return img;
 }
 
 /** Fetch a rig's files once per page, however many figures use it. */
@@ -112,11 +118,15 @@ export function enqueue(task: () => void) {
 }
 
 /**
- * One clock for every figure. Each steps at 30fps on its own offset, so with
- * several on screen only some of them do work in any one frame, and the
- * page keeps scrolling at full speed.
+ * One clock for every figure. Laptops and desktops animate at 60fps; phones
+ * step at 30fps, each figure on its own offset, so only some of them do work
+ * in any one frame and the page keeps scrolling at full speed.
  */
-const FRAME_MS = 1000 / 30;
+const FIGURE_FPS =
+  typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches ? 30 : 60;
+const FRAME_MS = 1000 / FIGURE_FPS;
+/** Refreshes land a little early or late; without slack a frame due now waits for the next one. */
+const SLACK_MS = 2;
 const running = new Set<Figure>();
 let clock = 0;
 
@@ -439,8 +449,10 @@ export class Figure {
       running.delete(this);
       return;
     }
-    if (now < this.next) return;
-    this.next = Math.max(this.next + FRAME_MS, now);
+    if (now < this.next - SLACK_MS) return;
+    // Keep to the schedule; after a stall, start it again from now.
+    this.next += FRAME_MS;
+    if (this.next < now) this.next = now + FRAME_MS;
     const dt = Math.min(0.1, (now - this.last) / 1000);
     this.last = now;
     this.step(dt);
