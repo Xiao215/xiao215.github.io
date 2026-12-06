@@ -2,6 +2,8 @@
 // ellipse collider, ball-to-ball impulses, drawing, and grab-and-fling input.
 // Units are CSS pixels and seconds.
 
+import { CREAM } from "@/lib/palette";
+
 export type BallKind = "basketball" | "tennis" | "shuttle";
 
 export type Ball = {
@@ -325,7 +327,7 @@ function drawShuttle(g: CanvasRenderingContext2D, ball: Ball) {
   g.arc(r * 0.1, 0, r * 0.7, -Math.PI / 2, Math.PI / 2);
   g.lineTo(-r * 0.4, r * 0.7);
   g.closePath();
-  g.fillStyle = "#f0d8c0";
+  g.fillStyle = CREAM;
   g.fill();
   g.fillStyle = "#c9a77f";
   g.fillRect(-r * 0.4, -r * 0.7, r * 0.22, r * 1.4);

@@ -32,12 +32,18 @@ class RenderTarget {
   width = 0;
   height = 0;
 
-  constructor(private gl: WebGLRenderingContext | WebGL2RenderingContext) {}
+  constructor(private gl: WebGLRenderingContext | WebGL2RenderingContext) {
+    // A restored context has none of the old objects; rebuild on next use.
+    // (Checking gl.isFramebuffer each frame instead is a synchronous GPU query.)
+    (gl.canvas as HTMLCanvasElement).addEventListener("webglcontextrestored", () => {
+      this.fb = this.tex = this.depth = null;
+    });
+  }
 
   /** (Re)create on first use, after a context loss, or on resize. */
   ensure(w: number, h: number) {
     const gl = this.gl;
-    if (this.fb && gl.isFramebuffer(this.fb) && w === this.width && h === this.height) return;
+    if (this.fb && w === this.width && h === this.height) return;
     this.dispose();
     this.width = w;
     this.height = h;

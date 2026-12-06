@@ -1,23 +1,11 @@
 // Column-major 4x4 matrices, laid out like three.js / WebGL expect.
 
 export type Mat4 = Float32Array;
-export type Vec3 = [number, number, number];
 
 export function mat4(): Mat4 {
   const m = new Float32Array(16);
   m[0] = m[5] = m[10] = m[15] = 1;
   return m;
-}
-
-export function identity(out: Mat4): Mat4 {
-  out.fill(0);
-  out[0] = out[5] = out[10] = out[15] = 1;
-  return out;
-}
-
-export function copy(out: Mat4, a: ArrayLike<number>): Mat4 {
-  for (let i = 0; i < 16; i++) out[i] = a[i];
-  return out;
 }
 
 /** out = a * b */

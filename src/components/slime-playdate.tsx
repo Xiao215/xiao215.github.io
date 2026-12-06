@@ -15,6 +15,7 @@ import {
   type BallKind,
   type Point,
 } from "@/lib/toy-physics";
+import { PINK } from "@/lib/palette";
 
 const art = {
   body: "/assets/slime/slime_body.png",
@@ -352,7 +353,7 @@ export function SlimePlaydate() {
 
         g.save();
         g.globalAlpha = boing.age < 1 ? 1 : 1 - (boing.age - 1) / 0.4;
-        g.fillStyle = "#f1a5d8";
+        g.fillStyle = PINK;
         g.font = '600 15px "SFMono-Regular", Consolas, monospace';
         g.textAlign = "center";
         g.fillText("boing!", boing.x, boing.y - boing.age * 26);
@@ -362,10 +363,15 @@ export function SlimePlaydate() {
     }
 
     function frame(time: number) {
+      // Sleep while scrolled away; the observer below wakes the loop again.
+      if (!visible) {
+        frameId = 0;
+        return;
+      }
       const dt = Math.min(0.05, (time - lastTime) / 1000);
       lastTime = time;
 
-      if (visible && ready) {
+      if (ready) {
         // Fixed small substeps keep fast throws from tunnelling.
         const steps = Math.max(1, Math.ceil(dt * 240));
 
@@ -383,6 +389,10 @@ export function SlimePlaydate() {
     resizeObserver.observe(canvas);
     const intersectionObserver = new IntersectionObserver((entries) => {
       visible = entries.some((entry) => entry.isIntersecting);
+      if (visible && !frameId) {
+        lastTime = performance.now();
+        frameId = requestAnimationFrame(frame);
+      }
     });
     intersectionObserver.observe(canvas);
     resetRef.current = () => {

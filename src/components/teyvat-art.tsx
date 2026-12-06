@@ -1,11 +1,10 @@
 import { useId, type CSSProperties } from "react";
+import { CREAM, LAVENDER, PINK } from "@/lib/palette";
 
 // Small pieces of Teyvat-style art, drawn for the site in its own lavender,
 // pink and cream.
 
-const CREAM = "#f0d8c0";
-const LAV = "#a9a9ef";
-const PINK = "#f1a5d8";
+const LAV = LAVENDER;
 const INK = "#232733";
 
 type Art = { className?: string };

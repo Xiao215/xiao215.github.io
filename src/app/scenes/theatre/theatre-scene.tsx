@@ -1,7 +1,7 @@
 "use client";
 
 import { HoyoScene } from "@/components/hoyo/hoyo-scene";
-import { SiteNav } from "@/components/site-nav";
+import { SCENE_CREDIT, SceneNav } from "../scene-kit";
 
 const SRC = "/hoyo/theatre/";
 /**
@@ -38,11 +38,7 @@ export function TheatreScene() {
         style={{ position: "absolute", inset: 0, ["--wide-mask" as string]: WIDE_MASK }}
       />
 
-      <div className="pointer-events-none fixed inset-x-0 top-0 z-40">
-        <div className="pointer-events-auto mx-auto w-[calc(100%_-_2rem)] max-w-6xl pt-4 sm:w-[calc(100%_-_5rem)] sm:pt-8">
-          <SiteNav />
-        </div>
-      </div>
+      <SceneNav />
 
       {/*
         The event shows its yearly report book in the glow above the two of
@@ -58,8 +54,7 @@ export function TheatreScene() {
       </div>
 
       <p className="pointer-events-none fixed inset-x-0 bottom-0 z-30 px-5 pb-3 text-center text-[11px] text-white/70 [text-shadow:0_1px_6px_rgb(0_0_0/0.8)] sm:pb-4 sm:text-xs">
-        Art and animation © HoYoverse, from the Genshin Impact 2026 review event. Fan page,
-        non-commercial.
+        {SCENE_CREDIT}
       </p>
     </main>
   );

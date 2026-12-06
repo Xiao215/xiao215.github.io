@@ -110,6 +110,10 @@ function ShrineBackdrop() {
         focus={focus}
         sway="idle"
         maxPixelRatio={1.5}
+        // A dimmed, slow-moving backdrop: 30fps and no multisampling look the
+        // same under the scrim and leave the GPU free for scrolling.
+        maxFps={30}
+        antialias={false}
         background={CLEAR}
         autoplay={INTRO}
         stillFrame={STILL}

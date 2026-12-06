@@ -47,6 +47,13 @@ export type HoyoOptions = {
   zoom?: number;
   /** Cap on devicePixelRatio. Default 2. */
   maxPixelRatio?: number;
+  /**
+   * Cap on frames drawn per second, e.g. 30 for a backdrop; by default every
+   * display refresh (120 a second on many laptops and phones).
+   */
+  maxFps?: number;
+  /** Multisample the canvas. Default true; textured quads gain little from it. */
+  antialias?: boolean;
   /** Clear colour (0..1 rgb). Default black. */
   background?: [number, number, number];
   /** Root timeline name in timeline.json (default: its first key); false for none. */
@@ -165,6 +172,10 @@ class Player implements HoyoPlayer {
   private tmpMV = mat4();
   private tmpMVP = mat4();
   private tmp4 = [0, 0, 0, 0];
+  private tmpBounds = mat4();
+  private tmpVerts = new Array<number>(2048);
+  /** Scratch list of the nodes draw() visits, reused every frame. */
+  private topLevel: SceneNode[] = [];
 
   constructor(
     private container: HTMLElement,
@@ -181,7 +192,7 @@ class Player implements HoyoPlayer {
     this.canvas = canvas;
     this.spineContext = new ManagedWebGLRenderingContext(canvas, {
       alpha: false,
-      antialias: true,
+      antialias: options.antialias ?? true,
       depth: true,
       premultipliedAlpha: false,
       preserveDrawingBuffer: false,
@@ -410,11 +421,16 @@ class Player implements HoyoPlayer {
     if (this.raf || this.disposed || this.paused || this.hidden || this.offscreen || !this.loaded) return;
     if (this.opts.still) return;
     this.last = performance.now();
+    const minMs = this.opts.maxFps ? 1000 / this.opts.maxFps : 0;
+    // The event clamps its clock to 1/30s, so a dropped frame slows things
+    // down instead of skipping; a capped loop allows a frame and a half.
+    const maxDt = Math.max(1 / 30, (1.5 * minMs) / 1000);
     const loop = (now: number) => {
       this.raf = requestAnimationFrame(loop);
-      // The event clamps its clock the same way, so a dropped frame slows
-      // things down instead of skipping.
-      const dt = Math.min(1 / 30, Math.max(0, (now - this.last) / 1000));
+      // Skip refreshes that come sooner than the cap (with a little slack
+      // for timer jitter, so 30fps on a 60Hz screen is every other frame).
+      if (now - this.last < minMs - 2) return;
+      const dt = Math.min(maxDt, Math.max(0, (now - this.last) / 1000));
       this.last = now;
       this.step(dt, true);
       this.draw();
@@ -478,23 +494,24 @@ class Player implements HoyoPlayer {
       height: this.canvas.height,
       globals: this.ctx!.globals,
     };
-    // Children of a container that draws them itself (into a texture) are skipped here.
-    this.drawNodes(
-      this.nodes.filter((n) => n.renderable && n.shown && !ownedBelow(n, null)),
-      frame,
-    );
+    // Children of a container that draws them itself (into a texture) are
+    // skipped here. Reuses one array, so the loop allocates nothing per frame.
+    const top = this.topLevel;
+    top.length = 0;
+    for (const n of this.nodes) if (n.renderable && n.shown && !ownedBelow(n, null)) top.push(n);
+    this.drawNodes(top, frame);
   }
 
   /** three.js transparent sort (renderOrder, then far to near, then creation order), then draw. */
   private drawNodes(nodes: SceneNode[], frame: DrawContext) {
-    const list: { n: SceneNode; z: number }[] = [];
     for (const n of nodes) {
       const w = n.world;
       const c = transform4(frame.viewProjection, w[12], w[13], w[14], this.tmp4);
-      list.push({ n, z: c[2] / c[3] });
+      n.depth = c[2] / c[3];
     }
-    list.sort((a, b) => a.n.renderOrder - b.n.renderOrder || b.z - a.z || a.n.index - b.n.index);
-    for (const { n } of list) {
+    // Sorts in place: both callers pass a list built for this draw.
+    nodes.sort((a, b) => a.renderOrder - b.renderOrder || b.depth - a.depth || a.index - b.index);
+    for (const n of nodes) {
       multiply(frame.modelView, frame.view, n.world);
       multiply(frame.mvp, frame.viewProjection, n.world);
       try {
@@ -712,16 +729,27 @@ class Player implements HoyoPlayer {
   ): ScreenRect | null {
     const n = this.node(name);
     if (!n || !this.loaded) return null;
-    const pts: number[] = [];
+    // Scenes call this every frame to keep a tap target on a node, so it
+    // projects each vertex straight into the running box: no arrays per call.
+    const m = multiply(this.tmpBounds, this.viewProj, n.world);
+    let minX = Infinity;
+    let minY = Infinity;
+    let maxX = -Infinity;
+    let maxY = -Infinity;
+    const add = (px: number, py: number) => {
+      const c = transform4(m, px, py, 0, this.tmp4);
+      const x = ((c[0] / c[3]) * 0.5 + 0.5) * this.cssW;
+      const y = (0.5 - (c[1] / c[3]) * 0.5) * this.cssH;
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
+    };
     if (n.spine) {
       const sk = n.spine.skeleton;
-      const want =
-        typeof opts.slots === "function"
-          ? opts.slots
-          : opts.slots
-            ? (s: string) => (opts.slots as string[]).includes(s)
-            : () => true;
-      const verts = new Array<number>(2048);
+      const slots = opts.slots;
+      const want = typeof slots === "function" ? slots : slots ? (s: string) => slots.includes(s) : () => true;
+      const verts = this.tmpVerts;
       for (const slot of sk.drawOrder) {
         if (!slot.bone.active || !want(slot.data.name)) continue;
         const att = slot.getAttachment();
@@ -738,28 +766,13 @@ class Player implements HoyoPlayer {
           if (verts.length < count) verts.length = count;
           att.computeWorldVertices(slot, 0, count, verts, 0, 2);
         }
-        for (let i = 0; i < count; i += 2) pts.push(verts[i], verts[i + 1]);
+        for (let i = 0; i < count; i += 2) add(verts[i], verts[i + 1]);
       }
     } else if (n.geometry) {
       const pos = n.geometry.attributes.position;
-      for (let i = 0; i < pos.array.length; i += pos.itemSize) pts.push(pos.array[i], pos.array[i + 1]);
+      for (let i = 0; i < pos.array.length; i += pos.itemSize) add(pos.array[i], pos.array[i + 1]);
     }
-    if (!pts.length) return null;
-    const m = mat4();
-    multiply(m, this.viewProj, n.world);
-    let minX = Infinity;
-    let minY = Infinity;
-    let maxX = -Infinity;
-    let maxY = -Infinity;
-    for (let i = 0; i < pts.length; i += 2) {
-      const c = transform4(m, pts[i], pts[i + 1], 0, this.tmp4);
-      const x = ((c[0] / c[3]) * 0.5 + 0.5) * this.cssW;
-      const y = (0.5 - (c[1] / c[3]) * 0.5) * this.cssH;
-      minX = Math.min(minX, x);
-      maxX = Math.max(maxX, x);
-      minY = Math.min(minY, y);
-      maxY = Math.max(maxY, y);
-    }
+    if (minX === Infinity) return null;
     const pad = opts.pad ?? 0;
     return { x: minX - pad, y: minY - pad, width: maxX - minX + 2 * pad, height: maxY - minY + 2 * pad };
   }

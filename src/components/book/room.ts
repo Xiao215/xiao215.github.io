@@ -456,5 +456,8 @@ export class Room {
     this.stop();
     this.assets.dispose();
     this.renderer.dispose();
+    // Hand the context back now rather than at garbage collection; a page can
+    // only hold ~16, and the browser drops the oldest (maybe the backdrop's).
+    this.context.gl.getExtension("WEBGL_lose_context")?.loseContext();
   }
 }

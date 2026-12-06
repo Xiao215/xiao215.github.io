@@ -39,6 +39,8 @@ export class SceneNode implements SceneNodeLike {
   modifiers: Modifier[] = [];
   /** Tree order, the last tie-breaker when sorting (three.js uses object id). */
   index = 0;
+  /** Clip-space depth from the last draw, for the back-to-front sort. */
+  depth = 0;
 
   constructor(
     readonly spec: NodeSpec,

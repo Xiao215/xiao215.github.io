@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useState } from "react";
 import { HoyoScene } from "@/components/hoyo/hoyo-scene";
 import type { HoyoPlayer } from "@/components/hoyo/player";
-import { SiteNav } from "@/components/site-nav";
+import { MIN_TAP, SceneCaption, SceneNav, useTapTarget, useSceneSound } from "../scene-kit";
 
 const SRC = "/hoyo/sunset/";
 const SOUND = `${SRC}effect_rock_heart.mp3`;
@@ -12,8 +12,6 @@ const HOLD = 80;
 const TAP = { start: 81, end: 150 };
 /** The event's hotspot sits on the glowing charm hanging from the pavilion. */
 const TARGET = { node: "02_tingzi", slots: ["神瞳", "神瞳_发光", "神瞳_发光B"] };
-/** Smallest tap target, in CSS px. */
-const MIN_TAP = 56;
 /** World units to keep in view on wide screens: Lumine, the pavilion and Paimon on her pole. */
 const VIEW_HEIGHT = 1150;
 const VIEW_CENTER_Y = 120;
@@ -29,51 +27,25 @@ function focus(width: number, height: number) {
 type Phase = "loading" | "ready" | "playing" | "done" | "rewinding";
 
 export function SunsetScene() {
-  const playerRef = useRef<HoyoPlayer | null>(null);
-  const buttonRef = useRef<HTMLButtonElement | null>(null);
-  const soundRef = useRef<HTMLAudioElement | null>(null);
+  const { playerRef, buttonRef, place, attach } = useTapTarget(TARGET.node, TARGET);
+  const sound = useSceneSound(SOUND);
   const [phase, setPhase] = useState<Phase>("loading");
-
-  const place = useCallback(() => {
-    const p = playerRef.current;
-    const b = buttonRef.current;
-    if (!p || !b) return;
-    const r = p.screenBounds(TARGET.node, { slots: TARGET.slots });
-    if (!r) return;
-    const w = Math.max(MIN_TAP, r.width);
-    const h = Math.max(MIN_TAP, r.height);
-    const x = r.x + r.width / 2 - w / 2;
-    const y = r.y + r.height / 2 - h / 2;
-    b.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
-    b.style.width = `${w.toFixed(1)}px`;
-    b.style.height = `${h.toFixed(1)}px`;
-  }, []);
 
   const onReady = useCallback(
     (player: HoyoPlayer) => {
-      playerRef.current = player;
-      player.on("frame", place);
-      place();
+      attach(player);
       setPhase("ready");
     },
-    [place],
+    [attach],
   );
-
-  useEffect(() => {
-    window.addEventListener("resize", place);
-    return () => window.removeEventListener("resize", place);
-  }, [place]);
 
   const tap = useCallback(() => {
     const p = playerRef.current;
     if (!p || phase !== "ready") return;
-    if (!soundRef.current) soundRef.current = new Audio(SOUND);
-    const sound = soundRef.current;
-    sound.currentTime = 0;
-    void sound.play().catch(() => {});
+    sound.play();
     setPhase("playing");
     void p.play(TAP).then(() => setPhase("done"));
-  }, [phase]);
+  }, [phase, playerRef, sound]);
 
   const replay = useCallback(() => {
     const p = playerRef.current;
@@ -83,7 +55,7 @@ export function SunsetScene() {
       place();
       setPhase("ready");
     });
-  }, [phase, place]);
+  }, [phase, place, playerRef]);
 
   return (
     <main className="fixed inset-0 overflow-hidden bg-gradient-to-b from-[#b9a3c4] via-[#f0d6c0] to-[#cdbfc9] text-white">
@@ -121,39 +93,28 @@ export function SunsetScene() {
         </HoyoScene>
       </div>
 
-      <div className="pointer-events-none fixed inset-x-0 top-0 z-40">
-        <div className="pointer-events-auto mx-auto w-[calc(100%_-_2rem)] max-w-6xl pt-4 sm:w-[calc(100%_-_5rem)] sm:pt-8">
-          <SiteNav />
-        </div>
-      </div>
+      <SceneNav />
 
-      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 bg-gradient-to-t from-black/70 via-black/30 to-transparent px-5 pb-5 pt-16 sm:px-10 sm:pb-8">
-        <div className="mx-auto max-w-6xl">
-          <h1 className="text-2xl font-semibold sm:text-3xl">Sunset over Liyue</h1>
-          <p className="mt-1 text-sm text-white/85 sm:text-base" aria-live="polite">
-            {phase === "playing" || phase === "done" ? (
-              <>
-                The charm is collected, and Paimon flies up to a pole with a snack.{" "}
-                {phase === "done" && (
-                  <button
-                    type="button"
-                    onClick={replay}
-                    className="pointer-events-auto cursor-pointer underline decoration-white/50 underline-offset-4 hover:decoration-white"
-                  >
-                    Play again
-                  </button>
-                )}
-              </>
-            ) : (
-              "Tap the glowing charm on the pavilion."
-            )}
-          </p>
-          <p className="mt-3 text-xs text-white/60">
-            Art and animation © HoYoverse, from the Genshin Impact 2026 review event. Fan page,
-            non-commercial.
-          </p>
-        </div>
-      </div>
+      <SceneCaption title="Sunset over Liyue">
+        <p className="mt-1 text-sm text-white/85 sm:text-base" aria-live="polite">
+          {phase === "playing" || phase === "done" ? (
+            <>
+              The charm is collected, and Paimon flies up to a pole with a snack.{" "}
+              {phase === "done" && (
+                <button
+                  type="button"
+                  onClick={replay}
+                  className="pointer-events-auto cursor-pointer underline decoration-white/50 underline-offset-4 hover:decoration-white"
+                >
+                  Play again
+                </button>
+              )}
+            </>
+          ) : (
+            "Tap the glowing charm on the pavilion."
+          )}
+        </p>
+      </SceneCaption>
     </main>
   );
 }

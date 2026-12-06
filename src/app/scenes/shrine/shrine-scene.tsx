@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useState } from "react";
 import { HoyoScene } from "@/components/hoyo/hoyo-scene";
 import type { HoyoPlayer } from "@/components/hoyo/player";
-import { SiteNav } from "@/components/site-nav";
+import { MIN_TAP, SceneCaption, SceneNav, useTapTarget, useSceneSound } from "../scene-kit";
 
 const SRC = "/hoyo/shrine/";
 const SOUND = `${SRC}effect_fortune_draw.mp3`;
@@ -12,8 +12,6 @@ const HOLD = 80;
 const DRAW = { start: 81, end: 232 };
 /** Lumine's fortune box and the slip that pops out of it. */
 const TARGET = { node: "p3_ying", slots: ["y_抽签盒", "y_签"] };
-/** Smallest tap target, in CSS px. */
-const MIN_TAP = 56;
 
 /**
  * Keep the characters in frame when cover-fit crops a wide window. The art is
@@ -24,54 +22,28 @@ function focus(width: number, height: number) {
 }
 
 export function ShrineScene() {
-  const playerRef = useRef<HoyoPlayer | null>(null);
-  const buttonRef = useRef<HTMLButtonElement | null>(null);
-  const soundRef = useRef<HTMLAudioElement | null>(null);
+  const { playerRef, buttonRef, place, attach } = useTapTarget(TARGET.node, TARGET);
+  const sound = useSceneSound(SOUND);
   const [state, setState] = useState<"loading" | "ready" | "drawing" | "drawn">("loading");
-
-  const place = useCallback(() => {
-    const p = playerRef.current;
-    const b = buttonRef.current;
-    if (!p || !b) return;
-    const r = p.screenBounds(TARGET.node, { slots: TARGET.slots });
-    if (!r) return;
-    const w = Math.max(MIN_TAP, r.width);
-    const h = Math.max(MIN_TAP, r.height);
-    const x = r.x + r.width / 2 - w / 2;
-    const y = r.y + r.height / 2 - h / 2;
-    b.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
-    b.style.width = `${w.toFixed(1)}px`;
-    b.style.height = `${h.toFixed(1)}px`;
-  }, []);
 
   const onReady = useCallback(
     (player: HoyoPlayer) => {
-      playerRef.current = player;
-      player.on("frame", place);
-      place();
+      attach(player);
       setState("ready");
     },
-    [place],
+    [attach],
   );
-
-  useEffect(() => {
-    window.addEventListener("resize", place);
-    return () => window.removeEventListener("resize", place);
-  }, [place]);
 
   const draw = useCallback(() => {
     const p = playerRef.current;
     if (!p || state === "drawing" || state === "loading") return;
-    if (!soundRef.current) soundRef.current = new Audio(SOUND);
-    const sound = soundRef.current;
-    sound.currentTime = 0;
-    void sound.play().catch(() => {});
+    sound.play();
     setState("drawing");
     void p.play(DRAW).then(() => {
       place();
       setState("drawn");
     });
-  }, [place, state]);
+  }, [place, state, playerRef, sound]);
 
   return (
     <main className="fixed inset-0 overflow-hidden bg-[#0b0d1f] text-white">
@@ -105,26 +77,15 @@ export function ShrineScene() {
         </button>
       </HoyoScene>
 
-      <div className="pointer-events-none fixed inset-x-0 top-0 z-40">
-        <div className="pointer-events-auto mx-auto w-[calc(100%_-_2rem)] max-w-6xl pt-4 sm:w-[calc(100%_-_5rem)] sm:pt-8">
-          <SiteNav />
-        </div>
-      </div>
+      <SceneNav />
 
-      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 bg-gradient-to-t from-black/70 via-black/30 to-transparent px-5 pb-5 pt-16 sm:px-10 sm:pb-8">
-        <div className="mx-auto max-w-6xl">
-          <h1 className="text-2xl font-semibold sm:text-3xl">Fortune at the shrine</h1>
-          <p className="mt-1 text-sm text-white/85 sm:text-base">
-            {state === "drawn"
-              ? "A great blessing! Tap the box again to draw another."
-              : "Tap the red box in Lumine's hand to draw a fortune."}
-          </p>
-          <p className="mt-3 text-xs text-white/60">
-            Art and animation © HoYoverse, from the Genshin Impact 2026 review event. Fan page,
-            non-commercial.
-          </p>
-        </div>
-      </div>
+      <SceneCaption title="Fortune at the shrine">
+        <p className="mt-1 text-sm text-white/85 sm:text-base">
+          {state === "drawn"
+            ? "A great blessing! Tap the box again to draw another."
+            : "Tap the red box in Lumine's hand to draw a fortune."}
+        </p>
+      </SceneCaption>
     </main>
   );
 }

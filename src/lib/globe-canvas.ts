@@ -316,7 +316,18 @@ export function createGlobe(
   if (!context) {
     return { select: () => {}, destroy: () => {} };
   }
-  const ctx = context;
+  /** Where the draw functions paint: the canvas, or the cached layer below. */
+  const main = context;
+  let ctx = main;
+  /**
+   * Once the globe has stopped turning, everything but the selected marker
+   * (whose ring pulses) and the labels is painted once into this layer and
+   * copied each frame, instead of redrawing ~13k dots and every glow.
+   */
+  const layer = document.createElement("canvas");
+  const layerCtx = layer.getContext("2d");
+  let layerKey = "";
+  let shownKey = "";
   const theme = options.theme;
   const reduceMotion =
     typeof window !== "undefined" &&
@@ -355,20 +366,29 @@ export function createGlobe(
     canvas.width = Math.round(width * pixelRatio);
     canvas.height = Math.round(height * pixelRatio);
     ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    layer.width = canvas.width;
+    layer.height = canvas.height;
+    layerCtx?.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    layerKey = shownKey = "";
     radius = (Math.min(width, height) / 2) * (options.fill ?? 0.9);
     centerX = width / 2;
     centerY = height / 2;
   }
 
+  /** The last projected point: screen x, y and depth (> 0 faces the viewer). */
+  let px = 0;
+  let py = 0;
+  let pz = 0;
+  /** Rotate and project one point into px, py, pz (no array per point: this runs ~20k times a frame). */
   function project(index: number, source: Float32Array) {
     const x = source[index];
     const y = source[index + 1];
     const z = source[index + 2];
     const x1 = x * cosYaw + z * sinYaw;
     const z1 = -x * sinYaw + z * cosYaw;
-    const y2 = y * cosPitch - z1 * sinPitch;
-    const z2 = y * sinPitch + z1 * cosPitch;
-    return [centerX + x1 * radius, centerY - y2 * radius, z2] as const;
+    px = centerX + x1 * radius;
+    py = centerY - (y * cosPitch - z1 * sinPitch) * radius;
+    pz = y * sinPitch + z1 * cosPitch;
   }
 
   function drawSphere() {
@@ -439,11 +459,11 @@ export function createGlobe(
     const zoom = Math.max(0.7, radius / 240);
     ctx.fillStyle = style.color;
     for (let i = 0; i < source.length; i += 3) {
-      const p = project(i, source);
-      if (p[2] <= 0.04) continue;
-      ctx.globalAlpha = style.alpha * (0.3 + 0.7 * p[2]);
-      const size = style.size * zoom * Math.sqrt(p[2]);
-      ctx.fillRect(p[0] - size / 2, p[1] - size / 2, size, size);
+      project(i, source);
+      if (pz <= 0.04) continue;
+      ctx.globalAlpha = style.alpha * (0.3 + 0.7 * pz);
+      const size = style.size * zoom * Math.sqrt(pz);
+      ctx.fillRect(px - size / 2, py - size / 2, size, size);
     }
     ctx.globalAlpha = 1;
   }
@@ -458,15 +478,15 @@ export function createGlobe(
       let open = false;
       ctx.beginPath();
       for (let i = 0; i < source.length; i += 3) {
-        const p = project(i, source);
-        if (p[2] <= 0.01) {
+        project(i, source);
+        if (pz <= 0.01) {
           open = false;
           continue;
         }
         if (open) {
-          ctx.lineTo(p[0], p[1]);
+          ctx.lineTo(px, py);
         } else {
-          ctx.moveTo(p[0], p[1]);
+          ctx.moveTo(px, py);
           open = true;
         }
       }
@@ -520,10 +540,10 @@ export function createGlobe(
       let previousX = 0;
       let previousY = 0;
       for (let i = 0; i < leg.points.length; i += 3) {
-        const p = project(i, leg.points);
-        const rx = (p[0] - centerX) / radius;
-        const ry = (p[1] - centerY) / radius;
-        if (p[2] < 0 && rx * rx + ry * ry < 1) {
+        project(i, leg.points);
+        const rx = (px - centerX) / radius;
+        const ry = (py - centerY) / radius;
+        if (pz < 0 && rx * rx + ry * ry < 1) {
           if (open) {
             ctx.stroke();
             open = false;
@@ -531,21 +551,21 @@ export function createGlobe(
           hasPrevious = false;
           continue;
         }
-        const next = p[2] > 0.55 ? 3 : p[2] > 0.22 ? 2 : p[2] > 0 ? 1 : 0;
+        const next = pz > 0.55 ? 3 : pz > 0.22 ? 2 : pz > 0 ? 1 : 0;
         if (!open || next !== band) {
           if (open) ctx.stroke();
           band = next;
           ctx.globalAlpha = Math.min(1, style.alpha * weight * DEPTH[band]);
           ctx.beginPath();
           if (hasPrevious) ctx.moveTo(previousX, previousY);
-          else ctx.moveTo(p[0], p[1]);
-          ctx.lineTo(p[0], p[1]);
+          else ctx.moveTo(px, py);
+          ctx.lineTo(px, py);
           open = true;
         } else {
-          ctx.lineTo(p[0], p[1]);
+          ctx.lineTo(px, py);
         }
-        previousX = p[0];
-        previousY = p[1];
+        previousX = px;
+        previousY = py;
         hasPrevious = true;
       }
       if (open) ctx.stroke();
@@ -555,57 +575,62 @@ export function createGlobe(
     ctx.globalAlpha = 1;
   }
 
-  function drawMarkers(now: number) {
-    const style = theme.marker;
-    for (let i = 0; i < travelPlaces.length; i += 1) {
-      const p = project(i * 3, shared.markers);
-      projected[i * 3] = p[0];
-      projected[i * 3 + 1] = p[1];
-      projected[i * 3 + 2] = p[2];
-      if (p[2] <= 0.02) continue;
-
-      const active = i === selected;
-      const warm = i === hovered;
-      const depth = 0.35 + 0.65 * p[2];
-      const size = (active ? style.size * 1.5 : style.size) * (0.7 + 0.3 * p[2]);
-
-      if (active && style.pulse && !reduceMotion) {
-        const phase = (now % 2200) / 2200;
-        ctx.globalAlpha = (1 - phase) * 0.5;
-        ctx.strokeStyle = style.activeColor;
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.arc(p[0], p[1], size + phase * 22, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-      if (active || warm) {
-        ctx.globalAlpha = active ? 0.42 : 0.26;
-        ctx.fillStyle = active ? style.activeColor : style.color;
-        ctx.beginPath();
-        ctx.arc(p[0], p[1], size * 2.5, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      const tone = active ? style.activeColor : style.color;
-      ctx.globalAlpha = active ? 1 : depth * (style.alpha ?? 1) * 0.9;
-      ctx.fillStyle = tone;
-      if (style.glow) {
-        ctx.shadowColor = rgba(tone, 0.95);
-        ctx.shadowBlur = active ? 14 : 6;
-      }
-      ctx.beginPath();
-      ctx.arc(p[0], p[1], size, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.shadowBlur = 0;
-      if (style.ring) {
-        ctx.globalAlpha = active ? 0.95 : depth * 0.45;
-        ctx.strokeStyle = style.ring;
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.arc(p[0], p[1], size + 3.5, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-    }
+  /** Markers in order, leaving out `skip` (-1 for none). */
+  function drawMarkers(now: number, skip: number) {
+    for (let i = 0; i < travelPlaces.length; i += 1) if (i !== skip) drawMarker(i, now);
     ctx.globalAlpha = 1;
+  }
+
+  const glowIdle = rgba(theme.marker.color, 0.95);
+  const glowActive = rgba(theme.marker.activeColor, 0.95);
+
+  function drawMarker(i: number, now: number) {
+    const style = theme.marker;
+    project(i * 3, shared.markers);
+    projected[i * 3] = px;
+    projected[i * 3 + 1] = py;
+    projected[i * 3 + 2] = pz;
+    if (pz <= 0.02) return;
+    const active = i === selected;
+    const warm = i === hovered;
+    const depth = 0.35 + 0.65 * pz;
+    const size = (active ? style.size * 1.5 : style.size) * (0.7 + 0.3 * pz);
+
+    if (active && style.pulse && !reduceMotion) {
+      const phase = (now % 2200) / 2200;
+      ctx.globalAlpha = (1 - phase) * 0.5;
+      ctx.strokeStyle = style.activeColor;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(px, py, size + phase * 22, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    if (active || warm) {
+      ctx.globalAlpha = active ? 0.42 : 0.26;
+      ctx.fillStyle = active ? style.activeColor : style.color;
+      ctx.beginPath();
+      ctx.arc(px, py, size * 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    const tone = active ? style.activeColor : style.color;
+    ctx.globalAlpha = active ? 1 : depth * (style.alpha ?? 1) * 0.9;
+    ctx.fillStyle = tone;
+    if (style.glow) {
+      ctx.shadowColor = active ? glowActive : glowIdle;
+      ctx.shadowBlur = active ? 14 : 6;
+    }
+    ctx.beginPath();
+    ctx.arc(px, py, size, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    if (style.ring) {
+      ctx.globalAlpha = active ? 0.95 : depth * 0.45;
+      ctx.strokeStyle = style.ring;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(px, py, size + 3.5, 0, Math.PI * 2);
+      ctx.stroke();
+    }
   }
 
   function drawLabel(index: number, emphatic: boolean) {
@@ -646,16 +671,8 @@ export function createGlobe(
     ctx.fillText(text, boxX + padX, boxY + boxHeight / 2 + 0.5);
   }
 
-  function frame(now: number) {
-    if (dead) return;
-    rotation.yaw += (target.yaw - rotation.yaw) * 0.09;
-    rotation.pitch += (target.pitch - rotation.pitch) * 0.09;
-    cosYaw = Math.cos(rotation.yaw);
-    sinYaw = Math.sin(rotation.yaw);
-    cosPitch = Math.cos(rotation.pitch);
-    sinPitch = Math.sin(rotation.pitch);
-
-    ctx.clearRect(0, 0, width, height);
+  /** The globe itself and the routes: everything under the markers. */
+  function drawBase() {
     drawAtmosphere();
     drawSphere();
     if (theme.graticule) drawLines(shared.graticule, theme.graticule);
@@ -663,7 +680,55 @@ export function createGlobe(
     if (theme.coast) drawLines(shared.coast, theme.coast);
     if (theme.equator) drawLines(shared.equator, theme.equator);
     drawArcs();
-    drawMarkers(now);
+  }
+
+  const pulsing = !!theme.marker.pulse && !reduceMotion;
+
+  function frame(now: number) {
+    if (dead) return;
+    const settled =
+      !dragging &&
+      Math.abs(target.yaw - rotation.yaw) < 1e-4 &&
+      Math.abs(target.pitch - rotation.pitch) < 1e-4;
+    if (settled) {
+      rotation.yaw = target.yaw;
+      rotation.pitch = target.pitch;
+    } else {
+      rotation.yaw += (target.yaw - rotation.yaw) * 0.09;
+      rotation.pitch += (target.pitch - rotation.pitch) * 0.09;
+    }
+    cosYaw = Math.cos(rotation.yaw);
+    sinYaw = Math.sin(rotation.yaw);
+    cosPitch = Math.cos(rotation.pitch);
+    sinPitch = Math.sin(rotation.pitch);
+
+    if (settled && layerCtx) {
+      const cached = layerCtx;
+      const key = `${rotation.yaw} ${rotation.pitch} ${selected} ${hovered}`;
+      // Nothing moves and nothing pulses: the canvas already shows this.
+      if (key === shownKey && !pulsing) {
+        frameId = onScreen ? requestAnimationFrame(frame) : 0;
+        return;
+      }
+      if (key !== layerKey) {
+        cached.clearRect(0, 0, width, height);
+        ctx = cached;
+        drawBase();
+        drawMarkers(now, selected);
+        ctx = main;
+        layerKey = key;
+      }
+      ctx.clearRect(0, 0, width, height);
+      ctx.drawImage(layer, 0, 0, width, height);
+      drawMarker(selected, now);
+      ctx.globalAlpha = 1;
+      shownKey = key;
+    } else {
+      ctx.clearRect(0, 0, width, height);
+      drawBase();
+      drawMarkers(now, -1);
+      shownKey = "";
+    }
     if (hovered >= 0 && hovered !== selected) drawLabel(hovered, false);
     drawLabel(selected, true);
     // Stop drawing once the globe is scrolled away; the observer restarts it.

@@ -608,5 +608,3 @@ export const travelPlaceCodes = {
   "angkor-wat": "REP",
   "quebec-city": "YQB",
 } as const satisfies Record<TravelPlaceId, string>;
-
-export type TravelLeg = (typeof travelRoutes)[number] | (typeof travelGroundLegs)[number];

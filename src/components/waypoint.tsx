@@ -2,6 +2,8 @@
 // pink crystal, a ringed stem and a spindle bob, hovering over a sigil ring.
 // Drawn in SVG so it stays crisp at nav size.
 
+import { PINK } from "@/lib/palette";
+
 export function Totem({ className = "" }: { className?: string }) {
   // Chunky on purpose: at nav size thin strokes vanish.
   return (
@@ -26,7 +28,7 @@ export function Totem({ className = "" }: { className?: string }) {
         strokeLinecap="round"
       />
       {/* crystal held in the crown */}
-      <path d="M12 2 L16.2 7.6 L12 12.6 L7.8 7.6 Z" fill="#f1a5d8" />
+      <path d="M12 2 L16.2 7.6 L12 12.6 L7.8 7.6 Z" fill={PINK} />
       <path d="M12 2 L12 12.6 L7.8 7.6 Z" fill="#ffd9f0" />
       {/* stem with a ring */}
       <rect x="10.4" y="13.2" width="3.2" height="5.4" rx="0.8" fill="#d9cdea" />
@@ -39,8 +41,8 @@ export function Totem({ className = "" }: { className?: string }) {
         strokeWidth="1.3"
         strokeLinejoin="round"
       />
-      <path d="M12 21 L12 31" stroke="#f1a5d8" strokeWidth="1.6" />
-      <circle cx="12" cy="23.6" r="1.9" fill="#f1a5d8" />
+      <path d="M12 21 L12 31" stroke={PINK} strokeWidth="1.6" />
+      <circle cx="12" cy="23.6" r="1.9" fill={PINK} />
     </svg>
   );
 }

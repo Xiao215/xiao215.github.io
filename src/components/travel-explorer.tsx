@@ -18,25 +18,26 @@ import {
 import { travelPlaces } from "@/lib/travel-data";
 import { MapWaypoint } from "@/components/teyvat-art";
 import { TravelExploration } from "@/components/travel-exploration";
+import { CREAM, LAVENDER, PINK } from "@/lib/palette";
 
 const THEME: GlobeTheme = {
   shadow: "#181848",
   sphere: ["#2b3042", "#1b1e2a"],
   rim: "rgba(169,169,239,0.3)",
-  atmosphere: "#a9a9ef",
+  atmosphere: LAVENDER,
   atmosphereAlpha: 0.17,
   atmosphereSize: 1.16,
   graticule: { color: "#5c526f", alpha: 0.26, width: 1 },
-  equator: { color: "#f1a5d8", alpha: 0.2, width: 1 },
+  equator: { color: PINK, alpha: 0.2, width: 1 },
   stipple: {
     color: "#a8a2bd",
     alpha: 0.7,
     size: 1.7,
   },
-  coast: { color: "#f0d8c0", alpha: 0.5, width: 1 },
+  coast: { color: CREAM, alpha: 0.5, width: 1 },
   arc: {
-    color: "#a9a9ef",
-    activeColor: "#f1a5d8",
+    color: LAVENDER,
+    activeColor: PINK,
     width: 0.85,
     activeScale: 1.45,
     alpha: 0.95,
@@ -44,7 +45,7 @@ const THEME: GlobeTheme = {
     glow: 3.5,
   },
   ground: {
-    color: "#f0d8c0",
+    color: CREAM,
     activeColor: "#ffeed8",
     width: 1,
     activeScale: 1.55,
@@ -53,8 +54,8 @@ const THEME: GlobeTheme = {
     dash: [2, 2.6],
   },
   marker: {
-    color: "#f0d8c0",
-    activeColor: "#f1a5d8",
+    color: CREAM,
+    activeColor: PINK,
     size: 2.6,
     alpha: 0.85,
     ring: "rgba(240,216,192,0.5)",
@@ -67,10 +68,10 @@ const THEME: GlobeTheme = {
     color: "#c9bed8",
     activeColor: "#181848",
     background: "rgba(24,26,36,0.88)",
-    activeBackground: "#f1a5d8",
+    activeBackground: PINK,
     border: "rgba(92,82,111,0.8)",
-    activeBorder: "#f1a5d8",
-    leader: "#f1a5d8",
+    activeBorder: PINK,
+    leader: PINK,
   },
 };
 

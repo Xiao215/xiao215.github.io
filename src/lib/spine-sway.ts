@@ -164,7 +164,7 @@ class SwayBones {
     const l = p.worldToLocal(this.tmp.set(b.prevX, b.prevY));
     if (Number.isNaN(l.x) || Number.isNaN(l.y)) return;
     b.x = mix(b.x, l.x * e.elasticSoftness + (1 - e.elasticSoftness) * b.initX, b.ease);
-    b.y = mix(b.y, l.y * e.elasticSoftness + (1 - e.elasticSoftnessY) * b.initY, b.ease);
+    b.y = mix(b.y, l.y * e.elasticSoftnessY + (1 - e.elasticSoftnessY) * b.initY, b.ease);
     b.ease += 0.1 * (1 - b.ease) * frames;
   }
 }

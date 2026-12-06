@@ -47,13 +47,23 @@ html {
 }
 
 body {
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* The site's own background, shown until the shrine backdrop fades in. A
+   fixed layer rather than `background-attachment: fixed`, which makes the
+   browser repaint the whole page on every scroll frame. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
   background:
     radial-gradient(circle at 16% 12%, rgba(216, 144, 192, 0.16), transparent 30rem),
     radial-gradient(circle at 88% 18%, rgba(144, 144, 216, 0.2), transparent 32rem),
     linear-gradient(135deg, #282c34 0%, #20232b 50%, #181848 100%);
-  background-attachment: fixed;
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
 }
 
 ::selection {

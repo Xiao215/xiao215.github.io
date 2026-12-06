@@ -88,10 +88,17 @@ export function spineShader(ctx: HoyoContext, key: string, vert: string, frag: s
   });
 }
 
+/** Uniform locations by program, looked up once rather than on every draw. */
+const locations = new WeakMap<WebGLProgram, Map<string, WebGLUniformLocation | null>>();
+
 /** Set a uniform on a spine Shader, skipping ones the compiler removed. */
 export function setUniform(ctx: HoyoContext, shader: Shader, name: string, value: unknown) {
   const gl = ctx.gl;
-  const loc = gl.getUniformLocation(shader.getProgram()!, name);
+  const program = shader.getProgram()!;
+  let locs = locations.get(program);
+  if (!locs) locations.set(program, (locs = new Map()));
+  let loc = locs.get(name);
+  if (loc === undefined) locs.set(name, (loc = gl.getUniformLocation(program, name)));
   if (!loc) return;
   if (typeof value === "number") gl.uniform1f(loc, value);
   else if (Array.isArray(value) && value.length === 3) gl.uniform3f(loc, value[0], value[1], value[2]);
