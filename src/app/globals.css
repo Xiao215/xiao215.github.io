@@ -51,7 +51,7 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
-/* The site's own background, shown until the shrine backdrop fades in. A
+/* The site's own background, shown on pages without the shrine backdrop. A
    fixed layer rather than `background-attachment: fixed`, which makes the
    browser repaint the whole page on every scroll frame. */
 body::before {
@@ -293,7 +293,12 @@ a {
 
 /* Site-wide shrine backdrop (src/components/hoyo-backdrop.tsx). */
 .hoyo-backdrop {
-  --backdrop-edge: 0px;
+  /* Visible world height of the art (hoyo-backdrop-frame.ts). The inline
+     script in layout.tsx sets --backdrop-view-root on <html> before first
+     paint; the component sets the exact value here once it hydrates. */
+  --backdrop-view: var(--backdrop-view-root, 1100);
+  /* Where the art panel's left edge lands; the component sets it exactly. */
+  --backdrop-edge: max(0px, 50vw - 100lvh * 440 / var(--backdrop-view));
   position: fixed;
   /* As tall as the screen with the address bar hidden, so it never resizes
      while the bar slides in and out during a scroll. */
@@ -303,11 +308,31 @@ a {
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
-  opacity: 0;
-  transition: opacity 1.6s ease;
+  /* The clear colour, until the poster arrives. */
+  background: rgb(29 30 54);
 }
 
-.hoyo-backdrop[data-state="ready"] {
+/* The still of the settled frame, framed exactly like the live scene: its top
+   is the top of the screen, it is 1250 world units tall and 880 wide. */
+.hoyo-backdrop__poster {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: calc(100% * 1250 / var(--backdrop-view));
+  width: auto;
+  max-width: none;
+  aspect-ratio: 880 / 1250;
+  transform: translateX(-50%);
+  user-select: none;
+}
+
+/* The live scene fades in over the poster once its first frame is drawn. */
+.hoyo-backdrop__live {
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+
+.hoyo-backdrop[data-state="ready"] .hoyo-backdrop__live {
   opacity: 1;
 }
 

@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Libre_Baskerville } from "next/font/google";
 import { HoyoBackdrop } from "@/components/hoyo-backdrop";
+import { BACKDROP_FRAME_SCRIPT } from "@/components/hoyo-backdrop-frame";
 import { CornerSlime } from "@/components/figures";
+import { backdropFiles } from "@/lib/backdrop-files";
 import { ogImages } from "@/lib/og";
 import { siteUrl } from "@/lib/site-data";
 import "./globals.css";
@@ -59,9 +61,14 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${displaySerif.variable} h-full antialiased`}
+      // The backdrop script below sets a style on <html> before React hydrates.
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: BACKDROP_FRAME_SCRIPT }} />
+      </head>
       <body className="min-h-full">
-        <HoyoBackdrop />
+        <HoyoBackdrop files={backdropFiles()} />
         <div className="relative z-10">{children}</div>
         <CornerSlime />
       </body>
